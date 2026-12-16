@@ -6,6 +6,9 @@
 |---|---|---|
 | [`crawling_practice`](crawling_practice) | 크롤링 연습 사이트 + 크롤러 예제 + 차단·우회 실험 | uv, Flask, requests, BeautifulSoup4, Selenium |
 | [`course_tracker`](course_tracker) | 수강과목·졸업요건 관리 GUI (대구가톨릭대 AI빅데이터공학과 2020학번 기준) | uv, PySide6, SQLite, pytest |
+| [`python_basics`](python_basics) | 파이썬 기초 문법 정리 01~05 + 모듈·패키지·파일 입출력 실습 | Python |
+| [`budget_app`](budget_app) | 가계부 데스크톱 앱 + 샘플 데이터 생성기 | Python, SQLite |
+| [`budget-web`](budget-web) | 가계부 웹 버전 (Vercel 배포 구성) | React(Vite), Python API, Supabase Postgres |
 
 ---
 
@@ -65,4 +68,39 @@ cd course_tracker
 uv sync
 uv run course-tracker
 uv run pytest
+```
+
+---
+
+### 3. python_basics: 파이썬 기초
+
+| 파일 | 내용 |
+|---|---|
+| `01_자료형_리스트_튜플_셋_딕셔너리.py` | 리스트·튜플·셋·딕셔너리 |
+| `02_함수.py` | 함수 정의, 인자, 반환값 |
+| `03_모듈_기본_표준모듈.py` | import와 표준 모듈 |
+| `04_모듈_직접만들기_패키지.py` | 직접 만든 모듈(`mymath.py`)과 패키지(`mypackage/`) |
+| `05_파일_입출력.py` | 텍스트·CSV·JSON·pickle 입출력 (결과 파일은 `file_io_practice/`) |
+
+```bash
+cd python_basics
+python 01_자료형_리스트_튜플_셋_딕셔너리.py
+```
+
+---
+
+### 4. budget_app / budget-web: 가계부
+
+- `budget_app`: 데스크톱 가계부. 수입·지출, 결제수단, 예산, 반복 거래 관리. `app_classic.py`는 이전 버전
+- `sample_data.py`: 1인 가구 1년치 가짜 데이터 생성 (DB 파일은 저장소에 올리지 않음)
+- `budget-web`: 같은 기능의 웹 버전. 프런트 React(Vite), 백엔드 Python, DB는 Supabase Postgres
+
+```bash
+cd budget_app
+python sample_data.py   # budget.db 생성
+python app.py
+
+cd budget-web
+cp .env.example .env    # DATABASE_URL 입력
+npm install && npm run dev
 ```

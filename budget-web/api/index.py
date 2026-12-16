@@ -1,0 +1,7 @@
+"""Vercel Python 함수 진입점: /api/* 요청을 FastAPI 앱으로 넘깁니다."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from backend.main import app  # noqa: E402,F401
