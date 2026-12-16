@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}랭킹 - 크롤링 연습장{% endblock %}
+{% block content %}
+<h2>평점 TOP 10 도서</h2>
+<table id="ranking-table">
+  <thead>
+    <tr><th>순위</th><th>제목</th><th>저자</th><th>분야</th><th>평점</th><th>가격</th></tr>
+  </thead>
+  <tbody>
+    {% for b in books %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><a href="/books/{{ b.id }}">{{ b.title }}</a></td>
+      <td>{{ b.author }}</td>
+      <td>{{ b.category }}</td>
+      <td>{{ "★" * b.rating }}{{ "☆" * (5 - b.rating) }}</td>
+      <td>{{ "{:,}".format(b.price) }}원</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

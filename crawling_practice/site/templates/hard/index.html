@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}어려움 모드 - 크롤링 연습장{% endblock %}
+{% block content %}
+<h2>🔒 어려움 모드</h2>
+<p>이 구역(<code>/hard</code>, <code>/api</code>)에는 크롤러 차단 장치가 걸려 있습니다.</p>
+<table>
+  <tr><th>차단 장치</th><th>내용</th></tr>
+  <tr><td>브라우저 헤더 검사</td><td>User-Agent 에 Mozilla, Accept-Language 헤더가 없으면 403</td></tr>
+  <tr><td>요청 속도 제한</td><td>10초에 15번 넘게 요청하면 429 (Retry-After 헤더 제공)</td></tr>
+  <tr><td>허니팟</td><td>화면에 안 보이는 링크를 따라오면 60초 동안 IP 차단</td></tr>
+  <tr><td>동적 렌더링</td><td>HTML 에는 빈 틀만 있고 JavaScript 가 데이터를 불러와 그림</td></tr>
+  <tr><td>API 토큰</td><td>페이지가 발급한 서명 토큰 + 세션 쿠키 + 전용 헤더가 있어야 API 응답</td></tr>
+  <tr><td>난독화</td><td>요청마다 class 이름이 바뀌고, CSS 로 숨긴 가짜 데이터가 섞임</td></tr>
+  <tr><th colspan="2">자동화 브라우저(Selenium) 탐지</th></tr>
+  <tr><td>헤드리스 감지</td><td>User-Agent 에 HeadlessChrome / HeadlessEdg 가 있으면 403</td></tr>
+  <tr><td>JS 챌린지</td><td>'브라우저 확인 중' 페이지에서 작업증명 + 브라우저 지문 검사 (navigator.webdriver, cdc_ 변수, 플러그인, window.chrome, 창 크기)</td></tr>
+  <tr><td>행동 검사</td><td>마우스를 움직이지 않고 '더 보기'를 누르면 봇으로 판정 → 세션 전체 차단</td></tr>
+</table>
+
+<h3>도전 페이지</h3>
+<ul>
+  <li><a href="/hard/books">동적 도서 목록</a> - requests + bs4 로는 빈 화면만 보입니다</li>
+  <li><a href="/hard/obfuscated">난독화 도서 목록</a> - 매번 구조가 바뀌는 HTML</li>
+</ul>
+<a href="/hard/trap" style="display:none">관리자 전용</a>
+{% endblock %}

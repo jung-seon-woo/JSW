@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}난독화 도서 목록 - 어려움 모드{% endblock %}
+{% block head %}
+<style>
+  {% for cls, css in styles %}.{{ cls }} { {{ css }}; }
+  {% endfor %}
+</style>
+{% endblock %}
+{% block content %}
+<h2>난독화 도서 목록</h2>
+<p class="hint">새로고침할 때마다 class 이름이 바뀝니다. 화면에 보이는 것과 HTML 에 들어 있는 것이 같은지 비교해 보세요.</p>
+<section>
+  {% for c in cards %}
+  <div class="{{ c.cls }}" style="border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0">
+    <div class="{{ c.title_cls }}" style="font-weight:bold">{{ c.title }}</div>
+    <div class="{{ c.author_cls }}">{{ c.author }}</div>
+    <div class="{{ c.price_cls }}" style="display:flex;color:#c0392b">
+      {% for cls, d in c.price_spans %}<span class="{{ cls }}">{{ d }}</span>{% endfor %}<span style="order:99">원</span>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+<a href="/hard/trap" style="display:none">숨김 링크</a>
+{% endblock %}

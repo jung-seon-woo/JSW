@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} 차단됨{% endblock %}
+{% block content %}
+<h2 class="error">차단되었습니다 ({{ code }})</h2>
+<p id="reason">{{ reason }}</p>
+{% endblock %}

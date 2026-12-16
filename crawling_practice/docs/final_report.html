@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>크롤링 차단 실험 결과</title>
+<meta name="claude:search" content="연습용 웹사이트에 크롤러 차단 장치를 단계별로 넣고, requests와 BeautifulSoup, Selenium, Orca 브라우저, OCR, 비전 모델로 각각 뚫어 본 결과 보고서. 수집 방법과 차단 장치를 교차한 결과표, 핵심 수치, 난독화 페이지 판독 정확도 막대, 막는 방법과 한계를 한 페이지에 정리했다. 흰 바탕에 짙은 글씨, 노란 강조 한 곳의 감사 보고서 형식.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--slate:light-dark(#5a6673,#9aa6b2);--rule:light-dark(#dde2e7,#2a323a);--panel:light-dark(#f4f6f8,#171d23);--yel:#ffd84a;--blk:light-dark(#101418,#eef1f4);--blk-ink:light-dark(#ffffff,#101418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(28px,4.2vw,44px)/1.15 Manrope,"Noto Sans KR",sans-serif;margin:0 0 12px;letter-spacing:-.01em}
+h2{font:700 clamp(22px,2.6vw,28px)/1.25 Manrope,"Noto Sans KR",sans-serif;margin:0 0 6px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.meta{color:var(--slate);font-size:14px;margin-bottom:22px}
+.lead{font-size:17px}
+.scroll{overflow-x:auto}
+section+section{border-top:1px solid var(--rule)}
+/* 결과표 */
+table{border-collapse:collapse;width:100%}
+.mx{min-width:860px;font-size:14px}
+.mx th,.mx td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:center;vertical-align:middle}
+.mx thead th{font-weight:600;color:var(--slate);font-size:13px;line-height:1.3}
+.mx td:first-child,.mx th:first-child{text-align:start;padding-inline-start:0}
+.mx td:last-child,.mx th:last-child{text-align:start}
+.mx .grp td{padding-top:18px;font-weight:700;color:var(--slate);font-size:13px;border-bottom:0}
+.c{font-style:normal;display:inline-block;min-width:52px;padding:3px 8px;border-radius:4px;font-weight:600;font-size:13px}
+.B{background:var(--blk);color:var(--blk-ink)}
+.P{border:1.5px solid var(--slate);color:var(--ink)}
+.R{border:1.5px dashed var(--slate);color:var(--slate)}
+.X{color:var(--slate)}
+.res{font-weight:700}
+.note{display:block;font-weight:400;color:var(--slate);font-size:13px}
+.key{display:flex;flex-wrap:wrap;gap:22px 28px;color:var(--slate);font-size:13px;margin-top:14px}
+.key span{display:inline-flex;gap:8px;align-items:center}
+/* 핵심 수치 */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:0;margin-top:26px;border-top:2px solid var(--ink)}
+.fig{padding:18px 18px 18px 0}
+.fig b{display:block;font:700 clamp(34px,4vw,46px)/1.05 Manrope,sans-serif}
+.fig.hl{background:var(--yel);color:#101418;padding-inline-start:18px}
+.fig.hl span{color:#101418}
+.fig span{color:var(--slate);font-size:14px;display:block;margin-top:6px}
+/* 막대 */
+.bars{display:grid;gap:12px;margin-top:18px;max-width:900px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:15px}
+.track{height:22px;background:var(--panel);border-radius:3px;overflow:hidden}
+.fill{height:100%;background:var(--slate)}
+.fill.full{background:var(--ink)}
+.bar small{display:block;color:var(--slate);font-size:13px}
+.num{font-weight:700;text-align:end}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4.5em}.bar .track{grid-column:1/-1;grid-row:2}}
+/* 대응 */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:28px;margin-top:20px}
+.cols div{border-top:1px solid var(--ink);padding-top:12px}
+.cols ul{margin:6px 0 0;padding-inline-start:18px}
+.cols li{margin-bottom:6px}
+.lim{color:var(--slate);font-size:14px;margin-top:8px}
+pre{background:var(--panel);padding:14px;border-radius:4px;font-size:14px;line-height:1.5}
+.tl{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px;max-width:900px}
+.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px}
+.tl b{font-weight:700}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <h1>HTML을 꼬는 방어는 bs4·Selenium을 막았지만, 화면을 읽는 방식은 막지 못했다</h1>
+  <div class="meta">2026-12-16 · 로컬 연습 사이트(Flask, 127.0.0.1)의 어려움 모드(/hard)를 대상으로 실제 실행한 결과 · 데이터는 연습용 가상 도서 30권</div>
+
+  <div class="scroll">
+    <table class="mx" id="matrix">
+      <thead><tr>
+        <th>수집 방법</th><th>헤더<br>검사</th><th>헤드리스<br>감지</th><th>JS<br>챌린지</th><th>동적 렌더링<br>·API 토큰</th><th>행동<br>검사</th><th>난독화</th><th>허니팟</th><th>가져온 데이터</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="key">
+    <span><i class="c B">막힘</i> 차단 장치에 걸림</span>
+    <span><i class="c P">통과</i> 뚫림</span>
+    <span><i class="c R">위험</i> 걸릴 수 있음(미실행)</span>
+    <span><i class="c X">—</i> 앞 단계에서 막혀 도달 못 함 / 해당 없음</span>
+  </div>
+
+  <div class="figs">
+    <div class="fig"><b>24 / 24</b><span>requests + bs4 크롤러 차단 검사 통과</span></div>
+    <div class="fig"><b>5 / 5</b><span>Selenium 설정별 차단. 마우스까지 흉내 낸 1건만 뚫림</span></div>
+    <div class="fig"><b>30 / 30권</b><span>Orca 브라우저, 마우스를 나눠 움직이니 전부 수집</span></div>
+    <div class="fig hl"><b>30 / 30</b><span>Claude VLM이 난독화 페이지 스크린샷에서 읽은 제목·저자·가격 정확도</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>화면을 읽으면 난독화는 효과가 없다</h2>
+  <p>난독화 페이지(/hard/obfuscated)의 가격 10개를 방법별로 읽은 결과. HTML에는 숨긴 광고 카드와 가짜 숫자가 섞여 있고, 숫자 순서는 CSS로 뒤바뀌어 있다.</p>
+  <div class="bars" id="bars"></div>
+  <p class="lim">Windows OCR은 가격은 10/10이지만 제목 7/10, 저자 1/10 (작은 글씨·받침 오인식). VLM은 제목·저자까지 30개 항목 모두 원본과 일치.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>차단 장치는 각자 맡은 상대만 막는다</h2>
+  <ol class="tl" id="layers"></ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>막는 방법: 흔적 탐지는 강화할 수 있지만, 화면 판독은 비용을 높이는 수밖에 없다</h2>
+  <div class="cols" id="counter"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>아직 확인하지 못한 것</h2>
+  <div class="cols">
+    <div>
+      <h3>Firecrawl API: 실행 안 함</h3>
+      <p>클라우드 서비스라 127.0.0.1에 접근할 수 없음. 터널(cloudflared 등)과 API 키가 필요하다. 예상: 헤더·동적 렌더링은 통과, 행동 검사와 난독화(마크다운 변환 시 CSS 미적용)에는 걸릴 가능성이 높음. 스크립트는 <code>crawler/12_firecrawl_test.py</code>에 준비됨.</p>
+    </div>
+    <div>
+      <h3>Orca computer use: 중단</h3>
+      <p>사용 중인 Chrome 창을 조종하게 되어 주소창 입력 단계에서 멈춤. 진짜 브라우저라 흔적 탐지는 통과할 것으로 예상되고, 클릭이 UI Automation으로 전달돼 마우스 이동이 없으므로 행동 검사에는 걸릴 가능성이 높음.</p>
+    </div>
+    <div>
+      <h3>알려진 부작용</h3>
+      <p>키보드만으로 '더 보기'를 누르는 사람도 행동 검사에 걸린다. 터널로 공개하면 모든 방문자가 127.0.0.1로 보여 속도 제한·허니팟 차단을 함께 받는다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>다시 실행하기</h2>
+  <p>서버를 켠 뒤(<code>uv run site/app.py</code>) 각 검증 스크립트를 실행한다.</p>
+  <div class="scroll"><pre>uv run crawler/09_verify_blocked.py           # bs4 크롤러 차단 24개 항목 (약 3분)
+uv run crawler/11_verify_selenium_blocked.py  # Selenium 5가지 설정 + 한계 1건 (약 1분)
+uv run crawler/07_hard_api.py                 # requests 공략: 챌린지 풀이 + 토큰 + 헤더 위조
+uv run crawler/08_hard_obfuscated.py          # requests 공략: &lt;style&gt; 파싱으로 난독화 해석
+uv run crawler/12_firecrawl_test.py &lt;공개URL&gt;  # Firecrawl (터널 + FIRECRAWL_API_KEY 필요)</pre></div>
+</div></section>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = {B:'막힘', P:'통과', R:'위험', X:'—'};
+const cell = v => `<td><i class="c ${v}">${L[v]}</i></td>`;
+
+// [방법, 헤더, 헤드리스, 챌린지, 동적·토큰, 행동, 난독화, 허니팟, 결과, 설명]
+const rows = [
+  ['requests + BeautifulSoup'],
+  ['헤더 없이 요청', 'B','X','X','X','X','X','X', '0권', '403'],
+  ['브라우저 헤더 붙임', 'P','P','B','X','X','X','X', '0권', '"브라우저 확인 중" 화면만 받음'],
+  ['공략 스크립트 07·08', 'P','P','P','P','P','P','X', '30권 · 10/10', '작업증명을 풀고 지문·마우스 횟수를 위조, <style> 해석'],
+  ['링크를 전부 따라가는 크롤러', 'P','P','P','X','X','X','B', '차단', '숨김 링크를 밟아 60초 IP 차단'],
+  ['Selenium (Chrome)'],
+  ['헤드리스 기본', 'P','B','X','X','X','X','X', '0권', 'User-Agent의 HeadlessChrome'],
+  ['창 모드 · UA 위장', 'P','P','B','X','X','X','X', '0권', 'navigator.webdriver, cdc_ 변수'],
+  ['AutomationControlled 끄기', 'P','P','B','X','X','X','X', '0권', 'cdc_ 변수가 남아 있음'],
+  ['+ CDP로 cdc_ 삭제', 'P','P','P','P','B','X','X', '8권', '"더 보기" 클릭에 마우스 움직임 없음'],
+  ['+ ActionChains 마우스 흉내', 'P','P','P','P','P','P','P', '뚫림', '16권 확인 후 종료. 난독화·허니팟은 탐지 추가 전 실행에서 통과'],
+  ['Orca 브라우저 (Electron)'],
+  ['기본 click', 'P','P','P','P','B','X','X', '8권', 'webdriver 흔적 없음, 클릭은 순간이동'],
+  ['mouse move 8번 + click', 'P','P','P','P','P','P','R', '30권 · 10/10', '마크다운 읽기는 실패, 화면 좌표로 읽으면 성공. 화면 밖 숨김 링크가 클릭 가능 링크로 노출됨'],
+  ['화면 판독 (스크린샷 1장)'],
+  ['Windows 내장 OCR', 'X','X','X','X','X','P','X', '가격 10/10', '제목 7/10 · 저자 1/10'],
+  ['Claude VLM', 'X','X','X','X','X','P','X', '30/30 항목', '제목·저자·가격 모두 원본과 일치'],
+];
+document.querySelector('#matrix tbody').innerHTML = rows.map(r => r.length === 1
+  ? `<tr class="grp"><td colspan="9">${esc(r[0])}</td></tr>`
+  : `<tr><td>${esc(r[0])}</td>${r.slice(1,8).map(cell).join('')}<td><span class="res">${esc(r[8])}</span><span class="note">${esc(r[9])}</span></td></tr>`
+).join('');
+
+const bars = [
+  ['bs4 get_text() 그대로', 0, '숨긴 숫자 포함, 순서 뒤섞임'],
+  ['Orca 마크다운 읽기', 0, '광고 카드까지 섞임'],
+  ['Windows 내장 OCR', 10, '화면 기준이라 숨김 요소 없음'],
+  ['Selenium · Orca 좌표 정렬', 10, '보이는 숫자를 x좌표 순으로'],
+  ['Claude VLM', 10, '제목·저자도 전부 정확'],
+];
+document.getElementById('bars').innerHTML = bars.map(([n, v, d]) =>
+  `<div class="bar"><div>${esc(n)}<small>${esc(d)}</small></div><div class="track"><div class="fill ${v===10?'full':''}" style="width:${v*10}%"></div></div><div class="num">${v} / 10</div></div>`
+).join('');
+
+const layers = [
+  ['헤더 검사', '헤더 없는 requests를 막음. 헤더 두 줄이면 통과.'],
+  ['속도 제한', '10초 15회 초과 시 429. 쉬면서 요청하면 모두 통과.'],
+  ['허니팟', '링크를 무작정 따라가는 크롤러만 잡음. 보이는 링크만 따라가면 피함.'],
+  ['동적 렌더링·API 토큰', 'bs4를 빈 화면으로 만듦. 브라우저 계열은 모두 통과.'],
+  ['헤드리스 감지', 'Selenium 헤드리스 기본값만 잡음. UA 위장으로 우회.'],
+  ['JS 챌린지', 'Selenium을 webdriver·cdc_ 흔적으로 잡음. Orca 브라우저는 흔적이 없어 통과.'],
+  ['행동 검사', 'Selenium·Orca의 순간이동 클릭을 잡음. 마우스를 나눠 움직이면 통과.'],
+  ['난독화', 'HTML을 읽는 쪽(bs4, 마크다운 변환)을 막음. 화면을 읽는 쪽(좌표·OCR·VLM)에는 무력.'],
+];
+document.getElementById('layers').innerHTML = layers.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('');
+
+const counter = [
+  ['Orca 브라우저', ['User-Agent의 Electron/ 차단: 가장 쉽고 확실', '마우스 궤적 분석: 이번 우회는 25px씩 일직선·등간격이라 구별 가능', '접근성 트리에 노출되는 미끼 링크(화면 밖, aria-label)'], 'Electron 앱을 쓰는 정상 사용자도 막히고, UA와 궤적은 흉내 낼 수 있음'],
+  ['computer use', ['흔적으로는 사람과 구별 불가', '행동 분석, CAPTCHA, 로그인 계정별 조회량 제한'], '진짜 브라우저라 기술적 차단에 한계'],
+  ['OCR · VLM', ['HTML·폰트를 꼬는 방법은 효과 없음', '글자 노이즈, 한 화면에 보여 주는 양 줄이기, 로그인 후 조회량 제한'], '사람도 읽기 불편해짐. 실무는 이용약관·워터마크로 추적'],
+  ['Selenium', ['헤드리스 UA, webdriver, cdc_ 검사로 기본 설정은 전부 차단', '회피 옵션을 써도 행동 검사로 2차 차단'], '사람처럼 마우스를 흉내 내면 통과'],
+];
+document.getElementById('counter').innerHTML = counter.map(([t, items, lim]) =>
+  `<div><h3>${esc(t)}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><p class="lim">한계: ${esc(lim)}</p></div>`
+).join('');
+}
+</script>
+</body>
+</html>

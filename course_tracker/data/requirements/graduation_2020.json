@@ -1,0 +1,58 @@
+{
+  "university": "대구가톨릭대학교",
+  "department": "AI빅데이터공학과",
+  "admission_year": 2020,
+  "total_credits": 130,
+  "total_verified": false,
+  "credit_rules": [
+    {
+      "key": "major",
+      "label": "전공 (전공필수 + 전공선택)",
+      "categories": ["전공필수", "전공선택"],
+      "min_credits": 60,
+      "verified": false,
+      "note": "학교 안내의 '전공 60학점 이상'은 2026학년도 입학자 기준 문구입니다. 2020학번 값은 확인이 필요합니다."
+    },
+    {
+      "key": "liberal",
+      "label": "교양 (교양필수 + 교양선택)",
+      "categories": ["교양필수", "교양선택"],
+      "min_credits": 30,
+      "verified": false,
+      "note": "임시값입니다. 학생지원통합시스템 '졸업요건확인'에서 확인하세요."
+    }
+  ],
+  "required_liberal": [
+    {"label": "참삶의길Ⅰ", "keywords": ["참삶의길Ⅰ", "참삶의길1", "참삶의길I"], "min_credits": 2, "verified": false},
+    {"label": "참삶의길Ⅱ", "keywords": ["참삶의길Ⅱ", "참삶의길2", "참삶의길II"], "min_credits": 2, "verified": false},
+    {"label": "인성캠프", "keywords": ["인성캠프"], "min_credits": 1, "verified": false},
+    {"label": "외국어 (동일 외국어 4학점)", "keywords": ["영어", "English", "중국어", "일본어"], "min_credits": 4, "verified": false,
+     "note": "TOEIC 700 이상 등 공인성적으로 대체 가능(0학점 PASS 처리)."},
+    {"label": "대가진로길라잡이", "keywords": ["대가진로길라잡이"], "min_credits": 1, "verified": false},
+    {"label": "AI활용창의적문제해결", "keywords": ["AI활용창의적문제해결"], "min_credits": 2, "verified": true,
+     "note": "학교 졸업요건 안내: 19~24학번 이수 필요."}
+  ],
+  "certifications": [
+    {"key": "volunteer", "label": "사회봉사 32시간 (사랑나눔봉사단 12시간 이상 포함)", "verified": false},
+    {"key": "dept_cert", "label": "졸업인증제 학과지정요건", "verified": false},
+    {"key": "registration", "label": "8학기 이상 등록", "verified": true}
+  ],
+  "grading": {
+    "scale": 4.5,
+    "verified": true,
+    "notes": [
+      "A+ 4.5 / A 4.0 / B+ 3.5 / B 3.0 / C+ 2.5 / C 2.0 / D+ 1.5 / D 1.0 / F 0 (60점 미만 F)",
+      "P/F 과목은 평점평균에 반영하지 않음",
+      "재수강 성적은 94점(A)을 초과할 수 없음"
+    ]
+  },
+  "sources": [
+    "https://www.cu.ac.kr/life/academic/affairs",
+    "https://www.cu.ac.kr/life/academic/lesson",
+    "https://academics.cu.ac.kr/home/about/software/bigdata/"
+  ],
+  "contacts": [
+    "AI빅데이터공학과 사무실 053-850-2880",
+    "수업학적팀(졸업요건) 053-850-3572"
+  ]
+}

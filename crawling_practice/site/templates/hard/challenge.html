@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}브라우저 확인 중...{% endblock %}
+{% block head %}
+<meta name="challenge" content="{{ nonce }}">
+<meta name="challenge-mod" content="{{ mod }}">
+{% endblock %}
+{% block content %}
+<div id="challenge" style="text-align:center;padding:60px 0">
+  <h2 id="challenge-msg">🛡 브라우저를 확인하고 있습니다...</h2>
+  <p class="hint">사람인지 확인하는 동안 잠시 기다려 주세요. (JavaScript 필요)</p>
+  <div id="result"></div>
+</div>
+<noscript><p id="reason">JavaScript 를 켜야 이 페이지를 볼 수 있습니다.</p></noscript>
+
+<script>
+(async () => {
+  const nonce = document.querySelector('meta[name="challenge"]').content;
+  const MOD = Number(document.querySelector('meta[name="challenge-mod"]').content);
+
+  // 1) 브라우저 지문: 자동화 도구가 남기는 흔적 수집
+  const AUTOMATION_KEYS = [
+    "__webdriver_evaluate", "__selenium_evaluate", "__webdriver_script_function",
+    "__webdriver_script_func", "__webdriver_script_fn", "__fxdriver_evaluate",
+    "__driver_unwrapped", "__webdriver_unwrapped", "__driver_evaluate",
+    "__selenium_unwrapped", "__fxdriver_unwrapped", "_Selenium_IDE_Recorder",
+    "_selenium", "calledSelenium", "callSelenium", "domAutomation",
+    "domAutomationController", "__nightmare", "_phantom", "callPhantom",
+  ];
+  const found = AUTOMATION_KEYS.filter(k => k in window || k in document);
+  // chromedriver 가 심는 변수: window.cdc_xxx / document.$cdc_xxx
+  for (const obj of [window, document]) {
+    for (const k of Object.getOwnPropertyNames(obj)) {
+      if (/^\$?cdc_/.test(k)) found.push(k);
+    }
+  }
+  const signals = {
+    webdriver: navigator.webdriver === true,
+    automation_props: found,
+    plugins: navigator.plugins ? navigator.plugins.length : 0,
+    languages: (navigator.languages || []).length,
+    chrome_obj: !!window.chrome,
+    outer: window.outerWidth * window.outerHeight,
+  };
+
+  // 2) 작업증명(PoW): JS 를 실제로 실행했다는 증거
+  function fnv1a(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h;
+  }
+  let n = 0;
+  while (fnv1a(nonce + n) % MOD !== 0) n++;
+
+  await new Promise(r => setTimeout(r, 500));
+
+  // 3) 서버에 제출
+  const res = await fetch("/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
+    body: JSON.stringify({ nonce, n, signals }),
+  });
+  const body = await res.json();
+  if (res.ok) {
+    document.getElementById("challenge-msg").textContent = "✅ 확인 완료! 이동합니다...";
+    location.reload();
+    return;
+  }
+  document.getElementById("challenge-msg").textContent = "⛔ 접근이 차단되었습니다";
+  const result = document.getElementById("result");
+  const p = document.createElement("p");
+  p.id = "reason";
+  p.textContent = body.error;
+  result.appendChild(p);
+  if (body.signals) {
+    const ul = document.createElement("ul");
+    ul.id = "signals";
+    ul.style.cssText = "display:inline-block;text-align:left;color:#c0392b";
+    body.signals.forEach(s => { const li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+    result.appendChild(ul);
+  }
+})();
+</script>
+{% endblock %}

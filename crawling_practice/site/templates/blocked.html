@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}403 Forbidden{% endblock %}
+{% block content %}
+<h2 class="error">접근이 차단되었습니다 (403)</h2>
+<p>브라우저가 아닌 요청으로 판단되었습니다.</p>
+<p>당신의 User-Agent: <code id="your-ua">{{ ua or "(없음)" }}</code></p>
+{% endblock %}

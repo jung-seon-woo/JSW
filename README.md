@@ -1,1 +1,68 @@
-#안녕하세요
+# JSW
+
+## 2026-12-16 작업 정리
+
+| 폴더 | 내용 | 스택 |
+|---|---|---|
+| [`crawling_practice`](crawling_practice) | 크롤링 연습 사이트 + 크롤러 예제 + 차단·우회 실험 | uv, Flask, requests, BeautifulSoup4, Selenium |
+| [`course_tracker`](course_tracker) | 수강과목·졸업요건 관리 GUI (대구가톨릭대 AI빅데이터공학과 2020학번 기준) | uv, PySide6, SQLite, pytest |
+
+---
+
+### 1. crawling_practice: 크롤링 연습과 크롤러 차단 실험
+
+**한 일 (순서대로)**
+1. Flask 연습 사이트(도서 30권, 뉴스, 랭킹) + bs4 기본 예제 `01`~`05`
+2. 어려움 모드(`/hard`) 추가: 헤더 검사, 속도 제한(10초 15회), 허니팟 IP 차단, JS 동적 렌더링, HMAC 서명 토큰 API, HTML 난독화
+3. bs4로 정말 안 긁히는지 검증 → `09_verify_blocked.py` **24/24 차단**
+4. Selenium 우회 코드 `10_selenium_bypass.py`
+5. Selenium 탐지 추가: 헤드리스 UA, JS 챌린지(작업증명 + `webdriver`·`cdc_` 등 지문), 행동 검사(마우스 이동) → `11_verify_selenium_blocked.py` **5/5 차단**
+6. Orca 브라우저, OCR(Windows 내장), Claude VLM으로 수집 시도 및 막는 방법 조사
+7. 최종 결과 보고서 → [`docs/final_report.html`](crawling_practice/docs/final_report.html)
+
+**결론:** HTML을 꼬는 방어는 bs4·Selenium을 막았지만, 화면을 읽는 방식(좌표 정렬·OCR·VLM)은 막지 못했다.
+
+| 수집 방법 | 결과 | 막힌 지점 / 비고 |
+|---|---|---|
+| requests + bs4 (헤더 없음) | 0권 | 헤더 검사 |
+| requests + bs4 (브라우저 헤더) | 0권 | JS 챌린지 |
+| requests 공략 스크립트 `07`·`08` | 30권 | 챌린지 풀이 + 토큰·헤더 위조 + `<style>` 해석 |
+| Selenium 헤드리스 기본 | 0권 | 헤드리스 UA |
+| Selenium 창 모드·UA 위장·회피 옵션 | 0권 | JS 챌린지 (`webdriver`, `cdc_`) |
+| Selenium + `cdc_` 삭제 | 8권 | 행동 검사 |
+| Selenium + ActionChains 마우스 흉내 | 뚫림 | 한계 사례 |
+| Orca 브라우저 (기본 click) | 8권 | 행동 검사 |
+| Orca 브라우저 (mouse move + click) | 30/30권 | 뚫림 |
+| Windows 내장 OCR (난독화 페이지) | 가격 10/10 | 제목 7/10, 저자 1/10 |
+| Claude VLM (난독화 페이지) | 30/30 항목 | 제목·저자·가격 모두 정확 |
+
+미확인: Firecrawl API(`12_firecrawl_test.py` 준비만, 터널·API 키 필요), Orca computer use(중단).
+
+**실행**
+```bash
+cd crawling_practice
+uv sync
+uv run site/app.py                            # http://127.0.0.1:5000
+uv run crawler/01_bs4_basics.py               # 기본 예제 01~05
+uv run crawler/09_verify_blocked.py           # bs4 차단 검증
+uv run crawler/11_verify_selenium_blocked.py  # Selenium 차단 검증
+```
+
+---
+
+### 2. course_tracker: 수강과목 관리 프로그램
+
+- 학과 커리큘럼 32과목(`data/curriculum/aibigdata_2020.json`)과 졸업요건(`data/requirements/graduation_2020.json`)을 JSON으로 관리
+- 수강 기록은 SQLite에 저장 (`data/user/`, 저장소에는 올리지 않음)
+- 학기별 보기, 4.5 만점 평점 계산, 졸업요건 진행률, 요건 편집 화면
+- 테스트 12개 (평점·졸업요건 계산)
+
+> 커리큘럼·졸업학점은 학과 홈페이지 기준 임시값(`verified: false`)이라 학사 요람으로 확인 필요.
+
+**실행**
+```bash
+cd course_tracker
+uv sync
+uv run course-tracker
+uv run pytest
+```

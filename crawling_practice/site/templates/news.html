@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}뉴스 - 크롤링 연습장{% endblock %}
+{% block content %}
+<h2>오늘의 뉴스</h2>
+<ul class="news-list">
+  {% for n in news %}
+  <li class="news-item" data-id="{{ n.id }}" data-category="{{ n.category }}">
+    <span class="category">[{{ n.category }}]</span>
+    <a class="title" href="/news#news-{{ n.id }}" id="news-{{ n.id }}">{{ n.title }}</a>
+    {% if n.hot %}<span class="badge">HOT</span>{% endif %}
+    <p class="summary">{{ n.summary }}</p>
+    <div class="meta">
+      <span class="date">{{ n.date }}</span> ·
+      조회수 <span class="views">{{ "{:,}".format(n.views) }}</span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

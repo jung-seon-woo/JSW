@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} - 크롤링 연습장{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="/">홈</a> &gt; <a href="/books">도서</a> &gt; <span>{{ book.category }}</span></div>
+<div id="product" class="product-detail" data-book-id="{{ book.id }}">
+  <h2 class="product-title">{{ book.title }}</h2>
+  <p class="price">{{ "{:,}".format(book.price) }}원</p>
+  <p class="star-rating {{ words[book.rating - 1] }}">{{ "★" * book.rating }}{{ "☆" * (5 - book.rating) }}</p>
+
+  <h3>책 소개</h3>
+  <div id="description"><p>{{ book.description }}</p></div>
+
+  <h3>상품 정보</h3>
+  <table class="info-table">
+    <tr><th>저자</th><td>{{ book.author }}</td></tr>
+    <tr><th>분야</th><td>{{ book.category }}</td></tr>
+    <tr><th>ISBN</th><td>{{ book.isbn }}</td></tr>
+    <tr><th>쪽수</th><td>{{ book.pages }}쪽</td></tr>
+    <tr><th>출간일</th><td>{{ book.published }}</td></tr>
+    <tr><th>재고</th><td>{{ book.stock }}권</td></tr>
+  </table>
+</div>
+{% endblock %}

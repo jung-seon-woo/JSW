@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>크롤링 연습 사이트에 오신 것을 환영합니다</h2>
+<p class="intro">아래 페이지들을 BeautifulSoup으로 크롤링해 보세요.</p>
+<ul id="menu">
+  <li><a href="/news">뉴스 목록</a> - 기초: find, find_all, select, 속성 읽기</li>
+  <li><a href="/ranking">도서 랭킹 표</a> - table 태그 파싱</li>
+  <li><a href="/books">도서 목록</a> - 페이지네이션 + 상세 페이지 따라가기</li>
+  <li><a href="/secret">비밀 페이지</a> - User-Agent 헤더 필요</li>
+  <li><a href="/robots.txt">robots.txt</a> - 크롤링 규칙 확인</li>
+  <li><a href="/hard">🔒 어려움 모드</a> - 동적 페이지, 토큰, 속도 제한, 난독화, 허니팟</li>
+</ul>
+{% endblock %}

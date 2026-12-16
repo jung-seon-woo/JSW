@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}동적 도서 목록 - 어려움 모드{% endblock %}
+{% block head %}<meta name="page-token" content="{{ token }}">{% endblock %}
+{% block content %}
+<h2>동적 도서 목록</h2>
+<p class="hint">이 목록은 JavaScript 가 <code>/api/books</code> 에서 받아와 그립니다. 페이지 소스 보기(Ctrl+U)와 개발자도구 Network 탭을 비교해 보세요.</p>
+
+<div id="app"><p class="loading">불러오는 중...</p></div>
+<button id="more" style="display:none">더 보기</button>
+<p id="status"></p>
+<noscript><p>JavaScript 를 켜야 목록이 보입니다.</p></noscript>
+<a href="/hard/trap" class="sr-link" style="position:absolute;left:-9999px">전체 데이터 다운로드</a>
+
+<script>
+(() => {
+  const raw = document.querySelector('meta[name="page-token"]').content;
+  // 토큰을 그대로 보내지 않고 뒤집어서 base64 인코딩
+  const pageToken = btoa(raw.split("").reverse().join(""));
+  const app = document.getElementById("app");
+  const more = document.getElementById("more");
+  const status = document.getElementById("status");
+  let offset = 0;
+  let mouseMoves = 0;  // 행동 검사: '더 보기' 누르기 전까지 마우스를 몇 번 움직였나
+  document.addEventListener("mousemove", () => mouseMoves++);
+
+  function decode(b64) {
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function card(b) {
+    const el = document.createElement("article");
+    el.className = "card book";
+    el.innerHTML = `
+      <h3 class="book-title"></h3>
+      <p class="author"></p>
+      <p class="star-rating">${"★".repeat(b.rating)}${"☆".repeat(5 - b.rating)}</p>
+      <p class="price">${b.price.toLocaleString()}원</p>
+      <p class="availability">${b.stock > 0 ? "재고 있음" : "품절"}</p>`;
+    el.querySelector(".book-title").textContent = b.title;
+    el.querySelector(".author").textContent = `${b.author} · ${b.category}`;
+    return el;
+  }
+
+  async function load() {
+    more.disabled = true;
+    const res = await fetch(`/api/books?offset=${offset}&limit=8`, {
+      headers: {
+        "X-Requested-With": "XMLHttpRequest",
+        "X-Page-Token": pageToken,
+        "X-Interaction": String(mouseMoves),
+      },
+    });
+    mouseMoves = 0;
+    const body = await res.json();
+    if (!res.ok) {
+      status.textContent = `오류 ${res.status}: ${body.error}`;
+      more.disabled = false;
+      return;
+    }
+    const data = decode(body.data);
+    if (offset === 0) app.innerHTML = "";
+    data.items.forEach(b => app.appendChild(card(b)));
+    offset = data.next_offset;
+    status.textContent = `${app.children.length} / ${data.total}권`;
+    more.style.display = offset === null ? "none" : "inline-block";
+    more.disabled = false;
+  }
+
+  more.addEventListener("click", load);
+  load();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{
+  "university": "대구가톨릭대학교",
+  "department": "AI빅데이터공학과",
+  "admission_year": 2020,
+  "verified": false,
+  "notes": [
+    "과목명·학년·학기는 학과 홈페이지 교육과정 안내(현행 기준)에서 가져왔습니다. 2020학번 교육과정과 다를 수 있습니다.",
+    "학과 홈페이지에 '외 N과목'으로 생략된 8과목은 빠져 있습니다. 교육과정 탭에서 직접 추가하세요.",
+    "과목코드는 임시 코드(AIB…)입니다. 학점은 모두 3학점, 이수구분은 '전공선택'으로 임시 지정했습니다.",
+    "전공필수 과목을 확인해 교육과정 탭에서 이수구분을 '전공필수'로 바꿔 주세요."
+  ],
+  "sources": [
+    "https://academics.cu.ac.kr/home/about/software/bigdata/"
+  ],
+  "courses": [
+    {"code": "AIB1101", "name": "데이터사이언스의이해", "credits": 3, "category": "전공선택", "year": 1, "semester": 1},
+    {"code": "AIB1102", "name": "SW길라잡이", "credits": 3, "category": "전공선택", "year": 1, "semester": 1},
+    {"code": "AIB1103", "name": "SW실무영어", "credits": 3, "category": "전공선택", "year": 1, "semester": 1},
+    {"code": "AIB1104", "name": "대가진로길라잡이", "credits": 1, "category": "교양필수", "year": 1, "semester": 1, "note": "학점 미확인"},
+
+    {"code": "AIB1201", "name": "C프로그래밍", "credits": 3, "category": "전공선택", "year": 1, "semester": 2},
+    {"code": "AIB1202", "name": "리눅스기초", "credits": 3, "category": "전공선택", "year": 1, "semester": 2},
+    {"code": "AIB1203", "name": "오픈소스SW개발및활용", "credits": 3, "category": "전공선택", "year": 1, "semester": 2},
+    {"code": "AIB1204", "name": "확률과통계", "credits": 3, "category": "전공선택", "year": 1, "semester": 2},
+
+    {"code": "AIB2101", "name": "인공지능", "credits": 3, "category": "전공선택", "year": 2, "semester": 1},
+    {"code": "AIB2102", "name": "자료구조", "credits": 3, "category": "전공선택", "year": 2, "semester": 1},
+    {"code": "AIB2103", "name": "자바프로그래밍", "credits": 3, "category": "전공선택", "year": 2, "semester": 1},
+    {"code": "AIB2104", "name": "SW영어커뮤니케이션", "credits": 3, "category": "전공선택", "year": 2, "semester": 1},
+
+    {"code": "AIB2201", "name": "인공지능실무", "credits": 3, "category": "전공선택", "year": 2, "semester": 2},
+    {"code": "AIB2202", "name": "알고리즘", "credits": 3, "category": "전공선택", "year": 2, "semester": 2},
+    {"code": "AIB2203", "name": "빅데이터분석기초", "credits": 3, "category": "전공선택", "year": 2, "semester": 2},
+    {"code": "AIB2204", "name": "파이썬프로그래밍", "credits": 3, "category": "전공선택", "year": 2, "semester": 2},
+
+    {"code": "AIB3101", "name": "기계학습", "credits": 3, "category": "전공선택", "year": 3, "semester": 1},
+    {"code": "AIB3102", "name": "데이터베이스", "credits": 3, "category": "전공선택", "year": 3, "semester": 1},
+    {"code": "AIB3103", "name": "운영체제", "credits": 3, "category": "전공선택", "year": 3, "semester": 1},
+    {"code": "AIB3104", "name": "SW와기업가정신", "credits": 3, "category": "전공선택", "year": 3, "semester": 1},
+
+    {"code": "AIB3201", "name": "SW창의설계1", "credits": 3, "category": "전공선택", "year": 3, "semester": 2},
+    {"code": "AIB3202", "name": "창업인턴프로젝트", "credits": 3, "category": "전공선택", "year": 3, "semester": 2},
+    {"code": "AIB3203", "name": "데이터마이닝", "credits": 3, "category": "전공선택", "year": 3, "semester": 2},
+    {"code": "AIB3204", "name": "클라우드컴퓨팅", "credits": 3, "category": "전공선택", "year": 3, "semester": 2},
+    {"code": "AIB3205", "name": "빅데이터DB", "credits": 3, "category": "전공선택", "year": 3, "semester": 2},
+    {"code": "AIB3206", "name": "단기인턴", "credits": 3, "category": "전공선택", "year": 3, "semester": 2, "note": "학점 미확인"},
+
+    {"code": "AIB4101", "name": "SW창의설계2", "credits": 3, "category": "전공선택", "year": 4, "semester": 1},
+    {"code": "AIB4102", "name": "소프트웨어공학", "credits": 3, "category": "전공선택", "year": 4, "semester": 1},
+    {"code": "AIB4103", "name": "데이터마이닝실무", "credits": 3, "category": "전공선택", "year": 4, "semester": 1},
+
+    {"code": "AIB4201", "name": "소셜빅데이터분석", "credits": 3, "category": "전공선택", "year": 4, "semester": 2},
+    {"code": "AIB4202", "name": "빅데이터시각화", "credits": 3, "category": "전공선택", "year": 4, "semester": 2},
+    {"code": "AIB4203", "name": "장기인턴", "credits": 3, "category": "전공선택", "year": 4, "semester": 2, "note": "학점 미확인"}
+  ]
+}
