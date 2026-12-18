@@ -2,7 +2,7 @@
 신규 vs 기존 고객 이메일 효과 분석 그래프 (matplotlib)
 - 숫자는 newbie_ab_analysis.py의 main()이 Kevin.csv에서 계산한 값을 그대로 사용한다.
 
-실행 (저장소 최상위에서): python 12-18_ab_test/newbie_ab_plots.py materials/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv 12-18_ab_test/plots
+실행 (저장소 최상위에서): python 12-18_ab_test/newbie_ab_plots.py 12-18_ab_test/Kevin.csv 12-18_ab_test/plots
 """
 import contextlib
 import io

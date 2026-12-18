@@ -2,7 +2,7 @@
 
 **질문:** 이메일을 신규 고객과 기존 고객 중 누구에게 보내는 것이 구매 전환율을 더 많이 올리는가?
 
-데이터: [`materials/Kevin_Hillstrom_...csv`](../materials) (고객 64,000명, 메일 발송 후 2주 추적). 이미 수집된 무작위 실험 데이터의 **사후 분석**입니다.
+데이터: [`Kevin.csv`](Kevin.csv) (고객 64,000명, 메일 발송 후 2주 추적. [`materials/`](../materials)의 Hillstrom CSV와 내용 동일). 이미 수집된 무작위 실험 데이터의 **사후 분석**입니다.
 
 - A안: 이메일 발송 (Mens E-Mail + Womens E-Mail)
 - B안: 미발송 (No E-Mail)
@@ -25,6 +25,7 @@
 
 | 파일 | 내용 |
 |---|---|
+| [`Kevin.csv`](Kevin.csv) | 원본 데이터 (64,000행 × 12열) |
 | [`preview.html`](preview.html) | 결과 보고서 (브라우저로 열기, 인쇄/PDF 저장 가능) |
 | [`newbie_ab_analysis.py`](newbie_ab_analysis.py) | 분석 코드: 데이터 품질, 세그먼트별 효과·신뢰구간·p 값, 상호작용 검정, 필요 표본 수와 MDE 역산. 표준 라이브러리만 사용 |
 | [`newbie_ab_plots.py`](newbie_ab_plots.py) | 그래프 코드 (matplotlib) |
@@ -34,10 +35,10 @@
 
 ```bash
 # 저장소 최상위에서
-python 12-18_ab_test/newbie_ab_analysis.py materials/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv
+python 12-18_ab_test/newbie_ab_analysis.py 12-18_ab_test/Kevin.csv
 
 pip install matplotlib
-python 12-18_ab_test/newbie_ab_plots.py materials/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv 12-18_ab_test/plots
+python 12-18_ab_test/newbie_ab_plots.py 12-18_ab_test/Kevin.csv 12-18_ab_test/plots
 ```
 
 > 세그먼트별 p 값은 코드에서는 합동(pooled) z-검정, `preview.html`의 상세 표에서는 Wald 검정 기준이라 자릿수가 다릅니다(예: 신규 1.8×10⁻⁹ vs 2.2×10⁻¹²). 효과 크기, 신뢰구간, 효과 차이 검정(p = 0.054)은 같습니다.

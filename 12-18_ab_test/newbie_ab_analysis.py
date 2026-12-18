@@ -5,7 +5,7 @@
 - 세그먼트: 신규 고객(newbie=1) / 기존 고객(newbie=0)
 - Python 기본 라이브러리만 사용 (pandas, scipy 설치 불필요)
 
-실행 (저장소 최상위에서): python 12-18_ab_test/newbie_ab_analysis.py materials/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv [결과 JSON 폴더]
+실행 (저장소 최상위에서): python 12-18_ab_test/newbie_ab_analysis.py 12-18_ab_test/Kevin.csv [결과 JSON 폴더]
 """
 import csv
 import json
