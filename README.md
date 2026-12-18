@@ -9,6 +9,7 @@
 | [`python_basics`](python_basics) | 파이썬 기초 문법 정리 01~05 + 모듈·패키지·파일 입출력 실습 | Python |
 | [`budget_app`](budget_app) | 가계부 데스크톱 앱 + 샘플 데이터 생성기 | Python, SQLite |
 | [`ab_test_slides`](ab_test_slides) | 13차시 A/B 테스트 슬라이드 4장: 실험 설계서, 빈칸 양식, 표본 수, 결과 분석 | 슬라이드 |
+| [`materials`](materials) | 강의 자료: 고급과정 3·4일차 AI 데이터분석 (PDF, 33쪽) | PDF |
 | [`budget-web`](budget-web) | 가계부 웹 버전 (Vercel 배포 구성) | React(Vite), Python API, Supabase Postgres |
 
 ---
