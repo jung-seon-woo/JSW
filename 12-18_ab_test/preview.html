@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고객 유형별 이메일 마케팅 A/B 테스트</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f6;color:#202d40;font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;font-size:14px;line-height:1.65;word-break:keep-all}
+main{max-width:960px;margin:20px auto;background:white;border:1px solid #e1e5eb;border-radius:18px;overflow:hidden;box-shadow:0 5px 24px #19325008}
+header{padding:30px 34px 26px;background:#142c44;color:white}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#8ed8ce;font-weight:700}
+button{cursor:pointer;border:1px solid #ffffff40;color:white;background:#ffffff0c;padding:7px 13px;border-radius:7px;font-size:12px}
+button:hover{background:#ffffff20}
+h1{font-size:clamp(23px,4vw,32px);letter-spacing:-1.2px;line-height:1.36;margin:16px 0 8px}
+header p{margin:0;color:#c6d2df;font-size:14px}
+.meta{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:21px;font-size:12px;color:#c6d2df}
+.meta b{color:white;margin-left:5px}
+.content{padding:25px 32px}
+.summary{background:#f0f8f6;border:1px solid #d1eae4;border-radius:12px;padding:18px 20px;margin-bottom:21px}
+.summary h2{font-size:18px;color:#126c60;margin:0 0 7px;letter-spacing:-.6px}
+.summary p{margin:0;color:#36574f;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{border:1px solid #e3e8ed;border-radius:11px;padding:15px}
+.label{color:#6a7789;font-size:12px;font-weight:600}
+.num{font-size:clamp(22px,3.5vw,29px);font-weight:750;letter-spacing:-1px;line-height:1.4;margin:5px 0;font-variant-numeric:tabular-nums}
+small{font-size:11px;color:#798596}
+.green{color:#087f70}
+.blue{color:#4975b5}
+.amber{color:#ae690e}
+h3{font-size:17px;margin:0 0 13px;letter-spacing:-.5px}
+section{margin-top:26px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{border:1px solid #e3e8ed;border-radius:12px;padding:18px;min-width:0}
+.legend{display:flex;gap:17px;font-size:11px;color:#657487;margin-bottom:18px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.bgA{background:#108779}
+.bgB{background:#8fa8c9}
+.chartgroup{margin-bottom:18px}
+.chartgroup:last-child{margin-bottom:0}
+.groupname{font-size:13px;font-weight:700;margin-bottom:7px}
+.barline{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:11px}
+.barline>span{width:38px;color:#64748b}
+.track{flex:1;background:#f1f4f8;height:17px;border-radius:4px;overflow:hidden}
+.fill{height:100%;border-radius:4px}
+.barline b{width:59px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.insight{font-size:12px;color:#64748b;padding-top:12px;border-top:1px solid #edf0f4;margin-top:15px}
+.uplift{margin:20px 0}
+.uplabel{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:7px}
+.uplabel strong{font-size:19px}
+.uplift .track{height:24px}
+.callout{border-radius:8px;background:#f4f7fa;padding:13px;font-size:13px;margin-top:20px;color:#44556d}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{color:#64748b;background:#f5f7fa;font-size:12px;font-weight:600}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid #ebeff3;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.highlight{background:#eff8f5;font-weight:700;color:#087566}
+.tablewrap{overflow:auto;border:1px solid #e5e9ee;border-radius:10px}
+.status{display:inline-block;background:#fff0d7;border-radius:5px;padding:4px 9px;font-size:12px;font-weight:700;color:#99600d}
+.stathead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.stathead h3{margin:0}
+.test{background:#fbfcfe;border:1px solid #e3e8ed;padding:19px;border-radius:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.stats strong{display:block;font-size:20px;margin-top:3px;letter-spacing:-.4px}
+.range{position:relative;height:83px;margin:12px 10px 0}
+.axis{height:2px;background:#dce4ec;position:absolute;top:37px;left:0;right:0}
+.zero{height:44px;border-left:2px dashed #cb7850;position:absolute;left:13.33%;top:15px}
+.ci{position:absolute;left:12.63%;width:75.04%;height:5px;background:#16877c;top:36px;border-radius:4px}
+.ci:before,.ci:after{content:"";width:2px;height:17px;background:#16877c;position:absolute;top:-6px}
+.ci:after{right:0}
+.point{width:14px;height:14px;border-radius:50%;background:#126a60;border:3px solid white;box-shadow:0 0 0 1px #126a60;position:absolute;left:50.15%;top:31px;transform:translateX(-50%)}
+.axislabel{position:absolute;font-size:11px;white-space:nowrap;transform:translateX(-50%);color:#556677}
+.note{font-size:13px;color:#5a6b80;margin:9px 0 0}
+details{border:1px solid #e2e8ee;border-radius:10px;margin-top:12px;padding:0 15px}
+summary{padding:14px 0;cursor:pointer;font-size:14px;font-weight:650}
+details .tablewrap{margin-bottom:14px}
+details p{font-size:13px;color:#52657a;margin:0 0 14px}
+.recommend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.action{padding:16px;border-radius:10px;background:#f5f7fa}
+.action b{display:block;font-size:14px;margin:0 0 6px}
+.action p{font-size:12px;color:#586b80;margin:0}
+.action:first-child{background:#ecf7f3}
+.action:first-child b{color:#087566}
+footer{border-top:1px solid #e4e9ee;padding:18px 32px;color:#7c8796;font-size:11px}
+footer a{color:#426b97;text-decoration:none}
+footer p{margin:3px 0}
+@media(max-width:650px){
+main{margin:0;border:0;border-radius:0}
+header{padding:23px 18px}
+.content{padding:18px 15px}
+.grid{grid-template-columns:1fr}
+.kpis{grid-template-columns:1fr 1fr;gap:9px}
+.kpi{padding:12px}
+.panel{padding:15px}
+.recommend{grid-template-columns:1fr}
+.stats{grid-template-columns:1fr 1fr}
+.stats strong{font-size:17px}
+.stats>div:last-child{grid-column:1/-1}
+th,td{padding:9px;font-size:12px}
+footer{padding:16px}
+.summary{padding:15px}
+.summary h2{font-size:17px}
+.meta{gap:6px 14px}
+}
+@media print{
+@page{size:A4;margin:8mm}
+body{background:white;font-size:11px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+main{margin:0;max-width:none;box-shadow:none;border:0}
+header{padding:15px 20px}
+h1{font-size:23px;margin:7px 0}
+.content{padding:12px 15px}
+section{margin-top:12px}
+button,details{display:none}
+.kpi,.panel,.test,.action,.summary{padding:9px}
+.num{font-size:21px}
+.summary{margin-bottom:10px}
+.chartgroup,.uplift{margin:9px 0}
+h3{font-size:14px;margin-bottom:7px}
+th,td{padding:5px 8px;font-size:11px}
+.range{height:67px}
+footer{padding:8px 15px}
+section,.panel,.test{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="top"><div class="eyebrow">A/B TEST · RESEARCH REPORT</div><button onclick="window.print()">인쇄 / PDF 저장</button></div>
+<h1>누구에게 이메일을 보내는 것이<br>더 효과적일까?</h1>
+<p>신규 고객과 기존 고객의 이메일 마케팅 효과 비교 분석</p>
+<div class="meta"><span>데이터<b>Kevin Hillstrom</b></span><span>고객 수<b>64,000명</b></span><span>관찰 기간<b>2주</b></span><span>신뢰수준<b>95%</b></span></div>
+</header>
+<div class="content">
+<div class="summary">
+<h2>신규 고객의 구매율 증가 효과가 약 1.77배 높았다.</h2>
+<p>두 고객 유형 모두 이메일 발송 후 구매 전환율이 유의하게 증가했다. 다만 신규 고객의 효과가 더 크다는 통계적 근거는 충분하지 않아 <b>두 고객 유형 모두에게 발송을 유지</b>하는 것을 권장한다.</p>
+</div>
+
+<div class="kpis">
+<div class="kpi"><div class="label">신규 고객 구매율 증가</div><div class="num green">+0.6330<span style="font-size:15px">%p</span></div><small>1만 명당 약 63명 추가 구매</small></div>
+<div class="kpi"><div class="label">기존 고객 구매율 증가</div><div class="num blue">+0.3569<span style="font-size:15px">%p</span></div><small>1만 명당 약 36명 추가 구매</small></div>
+<div class="kpi"><div class="label">두 고객 유형의 효과 차이</div><div class="num">+0.2761<span style="font-size:15px">%p</span></div><small>신규 고객 증가량 − 기존 고객 증가량</small></div>
+<div class="kpi"><div class="label">통계 검정 결과</div><div class="num amber">0.05445</div><small>P-value &gt; 0.05 · 채택 보류</small></div>
+</div>
+
+<section>
+<h3>01　실험 설계</h3>
+<div class="tablewrap">
+<table>
+<tr><th>항목</th><th style="text-align:left">설계 내용</th></tr>
+<tr><td>연구 가설</td><td style="text-align:left;white-space:normal">신규 고객의 이메일 발송 효과가 더 클 것이다.</td></tr>
+<tr><td>실험 조건</td><td style="text-align:left">A 이메일 발송 / B 미발송</td></tr>
+<tr><td>주 지표</td><td style="text-align:left">2주 이내 구매 전환율</td></tr>
+<tr><td>핵심 비교</td><td style="text-align:left">신규(A−B) − 기존(A−B)</td></tr>
+<tr><td>검정 조건</td><td style="text-align:left">MDE 0.5%p · 유의수준 5% · 검정력 80%</td></tr>
+<tr><td>채택 기준</td><td style="text-align:left;white-space:normal">효과 차이의 95% 신뢰구간 하한이 0보다 클 때</td></tr>
+</table>
+</div>
+</section>
+
+<section class="grid">
+<div class="panel">
+<h3>02　구매 전환율 비교</h3>
+<div class="legend"><span><i class="dot bgA"></i>A 메일 발송</span><span><i class="dot bgB"></i>B 메일 미발송</span></div>
+<div class="chartgroup">
+<div class="groupname">신규 고객</div>
+<div class="barline"><span>발송</span><div class="track"><div class="fill bgA" style="width:83.92%"></div></div><b>1.0070%</b></div>
+<div class="barline"><span>미발송</span><div class="track"><div class="fill bgB" style="width:31.17%"></div></div><b>0.3740%</b></div>
+</div>
+<div class="chartgroup">
+<div class="groupname">기존 고객</div>
+<div class="barline"><span>발송</span><div class="track"><div class="fill bgA" style="width:94.14%"></div></div><b>1.1297%</b></div>
+<div class="barline"><span>미발송</span><div class="track"><div class="fill bgB" style="width:64.4%"></div></div><b>0.7728%</b></div>
+</div>
+<div class="insight">기존 고객은 이메일을 보내지 않아도 신규 고객보다 구매율이 높았다.</div>
+</div>
+<div class="panel">
+<h3>03　이메일로 증가한 구매율</h3>
+<div class="label">추가 구매 효과(Uplift) = 발송 구매율 − 미발송 구매율</div>
+<div class="uplift">
+<div class="uplabel">신규 고객<strong class="green">+0.6330%p</strong></div>
+<div class="track"><div class="fill bgA" style="width:90.43%"></div></div>
+</div>
+<div class="uplift">
+<div class="uplabel">기존 고객<strong class="blue">+0.3569%p</strong></div>
+<div class="track"><div class="fill" style="width:50.98%;background:#4975b5"></div></div>
+</div>
+<div class="callout">동일하게 1만 명에게 발송할 경우 신규 고객에서 약 <b class="green">28명 더 많은 추가 구매</b>가 예상되는 관측치다.</div>
+</div>
+</section>
+
+<section>
+<h3>04　실제 고객 데이터 분석</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>고객 유형</th><th>전체 고객</th><th>구매 고객</th><th>구매율</th></tr></thead>
+<tbody>
+<tr><td>신규 · 발송</td><td>21,449명</td><td>216명</td><td class="green"><b>1.0070%</b></td></tr>
+<tr><td>신규 · 미발송</td><td>10,695명</td><td>40명</td><td>0.3740%</td></tr>
+<tr><td>기존 · 발송</td><td>21,245명</td><td>240명</td><td class="green"><b>1.1297%</b></td></tr>
+<tr><td>기존 · 미발송</td><td>10,611명</td><td>82명</td><td>0.7728%</td></tr>
+<tr class="highlight"><td>전체</td><td>64,000명</td><td>578명</td><td>0.9031%</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="test">
+<div class="stathead"><h3>05　통계적 검증 결과</h3><span class="status">가설 채택 보류</span></div>
+<div class="stats">
+<div><div class="label">실제 효과 차이</div><strong>+0.2761%p</strong></div>
+<div><div class="label">P-value</div><strong class="amber">0.05445</strong></div>
+<div><div class="label">95% 신뢰구간</div><strong style="font-size:16px">−0.0053 ~ +0.5576%p</strong></div>
+</div>
+<div class="range">
+<div class="axis"></div><div class="zero"></div><div class="ci"></div><div class="point"></div>
+<span class="axislabel" style="left:13.33%;top:-3px;color:#b66a30">0 기준선</span>
+<span class="axislabel" style="left:12.63%;top:51px">−0.0053</span>
+<span class="axislabel" style="left:50.15%;top:3px;color:#126a60;font-weight:700">+0.2761</span>
+<span class="axislabel" style="left:87.67%;top:51px">+0.5576</span>
+</div>
+<p class="note"><b>왜 채택을 보류했을까?</b><br>신뢰구간에 0이 포함되어 있고 P-value가 0.05보다 크다. 따라서 신규 고객의 효과가 더 크게 관측됐지만, 두 고객 유형의 실제 효과가 같을 가능성을 배제하기 어렵다.</p>
+</section>
+
+<section>
+<h3>06　표본 수 및 최소감지효과</h3>
+<div class="panel">
+<div class="uplabel"><span>필요 표본 수</span><b>41,425명</b></div>
+<div class="track"><div class="fill bgB" style="width:64.73%"></div></div>
+<div class="uplabel" style="margin-top:12px"><span>실제 확보 표본 수</span><b class="green">64,000명</b></div>
+<div class="track"><div class="fill bgA" style="width:100%"></div></div>
+<div class="stats">
+<div><div class="label">설정 MDE</div><strong>0.5%p</strong></div>
+<div><div class="label">감지 가능한 MDE</div><strong>0.4023%p</strong></div>
+<div><div class="label">추정 검정력</div><strong class="green">93.60%</strong></div>
+</div>
+<div class="insight">설정한 효과 크기를 감지하기 위한 표본은 충분하다. 다만 관측된 효과 차이는 이보다 작았다. 실제 전환율과 배정 비율을 사용한 사후 근사 계산이다.</div>
+</div>
+</section>
+
+<section>
+<h3>07　마케팅 전략 및 최종 결론</h3>
+<div class="recommend">
+<div class="action"><b>두 고객 유형 모두 발송 유지</b><p>신규·기존 고객 모두 이메일을 통한 구매율 증가가 통계적으로 확인됐다.</p></div>
+<div class="action"><b>신규 고객 우선 전략 재검증</b><p>신규 고객의 효과가 더 크게 관측됐으나 독립적인 추가 실험이 필요하다.</p></div>
+<div class="action"><b>수익성과 부작용 추가 측정</b><p>이메일 발송 비용, 상품 마진, 구독취소율 및 스팸신고율을 수집한다.</p></div>
+</div>
+</section>
+
+<section>
+<details>
+<summary>상세 통계 검정 결과 보기</summary>
+<div class="tablewrap"><table>
+<tr><th>구분</th><th>효과(%p)</th><th>Z 통계량</th><th>P-value</th></tr>
+<tr><td>전체</td><td>+0.4955</td><td>6.906</td><td>4.99×10⁻¹²</td></tr>
+<tr><td>신규</td><td>+0.6330</td><td>7.020</td><td>2.22×10⁻¹²</td></tr>
+<tr><td>기존</td><td>+0.3569</td><td>3.194</td><td>0.00140</td></tr>
+<tr><td>효과 차이</td><td>+0.2761</td><td>1.923</td><td>0.05445</td></tr>
+</table></div>
+<p>각 세그먼트의 이메일 효과는 유의하지만 세그먼트 간 효과 차이는 유의하지 않다. 독립 표본의 비율 차이에 대한 양측 Wald 검정을 사용했다.</p>
+</details>
+<details>
+<summary>MDE별 필요 표본 수 비교</summary>
+<div class="tablewrap"><table>
+<tr><th>MDE</th><th>필요 인원</th><th>추가 필요</th><th>검정력</th></tr>
+<tr><td>0.1%p</td><td>1,035,580</td><td>971,580</td><td>10.72%</td></tr>
+<tr><td>0.2%p</td><td>258,896</td><td>194,896</td><td>28.57%</td></tr>
+<tr><td>0.3%p</td><td>115,066</td><td>51,066</td><td>55.15%</td></tr>
+<tr><td>0.4%p</td><td>64,725</td><td>725</td><td>79.56%</td></tr>
+<tr class="highlight"><td>0.5%p</td><td>41,425</td><td>0</td><td>93.60%</td></tr>
+<tr><td>1.0%p</td><td>10,357</td><td>0</td><td>약 100%</td></tr>
+</table></div>
+<p>작은 차이를 감지하려면 더 많은 표본이 필요하다. MDE는 감지 목표이며 채택 기준과 구분한다.</p>
+</details>
+<details>
+<summary>방문율 및 고객당 평균 구매금액</summary>
+<div class="tablewrap"><table>
+<tr><th>보조 지표</th><th>신규</th><th>기존</th></tr>
+<tr><td>발송 방문율</td><td>14.16%</td><td>19.27%</td></tr>
+<tr><td>미발송 방문율</td><td>7.88%</td><td>13.37%</td></tr>
+<tr><td>방문율 증가</td><td>+6.28%p</td><td>+5.90%p</td></tr>
+<tr><td>발송 고객당 매출</td><td>$1.218</td><td>$1.281</td></tr>
+<tr><td>미발송 고객당 매출</td><td>$0.372</td><td>$0.935</td></tr>
+<tr class="highlight"><td>고객당 매출 증가</td><td>+$0.846</td><td>+$0.346</td></tr>
+</table></div>
+<p>신규 고객의 고객당 매출 증가량이 더 크게 관측됐다. 비용 및 마진 데이터가 없어 순이익은 판단할 수 없다.</p>
+</details>
+<details>
+<summary>추가 고객 세그먼트 분석 및 한계점</summary>
+<div class="tablewrap"><table>
+<tr><th>관측 효과 상위 집단</th><th>구매율 증가</th></tr>
+<tr><td>과거 $750~1,000 구매</td><td>+1.4579%p</td></tr>
+<tr><td>과거 $1,000 이상 구매</td><td>+1.0241%p</td></tr>
+<tr><td>과거 $500~750 구매</td><td>+0.9281%p</td></tr>
+<tr><td>복수 채널 이용</td><td>+0.8609%p</td></tr>
+<tr><td>신규 고객</td><td>+0.6330%p</td></tr>
+</table></div>
+<p>8개 고객 분류의 효과 차이를 검정한 결과 Holm 다중비교 보정 후 유의한 분류가 없었다. 위 순위는 후속 실험 후보로 활용한다.</p>
+<p>남성용·여성용 상품 이메일을 하나의 발송군으로 통합했으며, 원본에는 고객 ID와 구독취소 및 스팸신고 정보가 없다. 완전히 일치하는 행 6,562개는 동일 고객인지 확인할 수 없어 유지했다.</p>
+</details>
+</section>
+</div>
+<footer>
+<b>데이터 출처</b>　Kevin Hillstrom · MineThatData E-Mail Analytics Challenge (2008)
+<p>원본 64,000행 × 12개 컬럼 · 결측치 0건 · 기존 무작위 실험 데이터 사후 분석</p>
+<p><a href="https://github.com/dohyeon5154/12-18" target="_blank" rel="noopener">GitHub 원본 데이터 ↗</a>　·　<a href="https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html" target="_blank" rel="noopener">원저자 실험 설명 ↗</a></p>
+</footer>
+</main>
+</body>
+</html>
