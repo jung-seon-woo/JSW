@@ -1,4 +1,4 @@
-section{padding:112px 128px;background:#F7F7F4;color:#1B1F24;font-family:'Noto Sans KR',Arial,sans-serif;box-sizing:border-box}
+section{padding:112px 128px;background:#F7F7F4;color:#1B1F24;font-family:'Noto Sans KR',Arial,sans-serif;box-sizing:border-box;word-break:keep-all}
 .eyebrow{font-size:26px;font-weight:500;color:#2C55C9;margin:0 0 16px}
 h2{font-size:64px;font-weight:700;line-height:1.15;margin:0 0 48px;letter-spacing:-0.01em}
 .sheet{width:100%;border-collapse:collapse;font-size:28px;line-height:1.35}
@@ -46,3 +46,10 @@ h2{font-size:64px;font-weight:700;line-height:1.15;margin:0 0 48px;letter-spacin
 .chk .cv{font-size:34px;font-weight:700;color:#1B1F24;margin:0 0 8px}
 .chk.warn .cv{color:#8E3520}
 .chk .cn{font-size:24px;line-height:1.45;color:#3D4550;margin:0}
+.hs{width:100%;border-collapse:collapse;font-size:30px;line-height:1.3;margin-bottom:36px}
+.hs th,.hs td{padding:16px 24px;text-align:right;vertical-align:top;border-bottom:1.5px solid #D9DBD4;color:#3D4550}
+.hs th{font-size:24px;font-weight:500;color:#4A5260}
+.hs th:first-child,.hs td.m{text-align:left;padding-left:0;width:300px}
+.hs td.m{font-weight:700;color:#1B1F24}
+.hs td b{color:#2C55C9}
+.hs .d{display:block;font-size:24px;color:#4A5260;margin-top:4px}

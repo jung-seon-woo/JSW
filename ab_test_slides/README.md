@@ -1,6 +1,6 @@
 # 13차시 A/B 테스트 슬라이드
 
-실험 설계서 작성부터 표본 수 계산, 결과 분석까지 4장.
+실험 설계서 작성부터 표본 수 계산, 결과 분석까지 5장.
 
 | # | 슬라이드 | 내용 |
 |---|---|---|
@@ -8,11 +8,13 @@
 | 2 | [빈칸 연습 양식](images/02_blank.png) | 같은 8칸을 직접 채우는 양식 |
 | 3 | [표본 수와 팀 실습](images/03_samples.png) | 8%→9.5%면 그룹당 5,561명, 8%→9%면 12,199명 |
 | 4 | [결과 분석](images/04_result.png) | **가상 데이터** 예시로 본 판정 순서 |
+| 5 | [Hillstrom 실제 데이터 분석](images/05_hillstrom.png) | 고객 64,000명 이메일 실험: 남성용 메일이 가장 효과적 ([분석 코드](../hillstrom_ab)) |
 
 ![1](images/01_design.png)
 ![2](images/02_blank.png)
 ![3](images/03_samples.png)
 ![4](images/04_result.png)
+![5](images/05_hillstrom.png)
 
 ## 결과 분석 요약 (가상 데이터)
 

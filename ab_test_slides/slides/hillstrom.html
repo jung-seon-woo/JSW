@@ -1,0 +1,17 @@
+<section id="hillstrom">
+<p class="eyebrow">13차시 · 결과 분석 · Hillstrom 이메일 실험 (고객 64,000명, 2주)</p>
+<h2>남성용 메일이 방문·구매·매출 모두 가장 컸다</h2>
+<table class="hs">
+<tr><th>지표</th><th>미발송</th><th>남성용 메일</th><th>여성용 메일</th></tr>
+<tr><td class="m">방문율</td><td>10.62%</td><td><b>18.28%</b><span class="d">+7.66%p [+7.00, +8.32]</span></td><td>15.14%<span class="d">+4.52%p [+3.89, +5.16]</span></td></tr>
+<tr><td class="m">구매 전환율</td><td>0.57%</td><td><b>1.25%</b><span class="d">+0.68%p [+0.50, +0.86]</span></td><td>0.88%<span class="d">+0.31%p [+0.15, +0.47]</span></td></tr>
+<tr><td class="m">1인당 구매액</td><td>$0.65</td><td><b>$1.42</b><span class="d">+$0.77 [+0.49, +1.06]</span></td><td>$1.08<span class="d">+$0.42 [+0.17, +0.68]</span></td></tr>
+</table>
+<div class="checks">
+<div class="chk"><p class="cl">배정 확인</p><p class="cv">정상</p><p class="cn">21,306 · 21,307 · 21,387명, p = 0.90. 최근 구매·과거 구매액·신규 비율도 같음</p></div>
+<div class="chk"><p class="cl">남성용 vs 여성용</p><p class="cv">남성용 우세</p><p class="cn">방문 +3.14%p, 구매 +0.37%p. 매출 차이는 p = 0.03으로 경계선</p></div>
+<div class="chk"><p class="cl">하위 그룹 (탐색)</p><p class="cv">여성 고객엔 비슷</p><p class="cn">여성상품 구매 고객은 여성용 +7.3%p, 남성용 +8.3%p. 새 실험으로 확인할 가설</p></div>
+<div class="chk warn"><p class="cl">숫자 함정</p><p class="cv">구매자끼리 비교 금지</p><p class="cn">구매자 평균만 보면 남성용 $113.5 &lt; 여성용 $121.9. 배정이 깨진 비교라 결론에 쓰지 않음</p></div>
+</div>
+<aside>괄호 안은 미발송 그룹 대비 차이의 95% 신뢰구간이다. 세 지표 모두 두 메일이 미발송보다 확실히 높고, 남성용이 여성용보다 높다. 사전 설계서가 없어서 주 지표를 미리 정하지 못했다는 점은 한계로 밝힌다. 남성용 대 여성용 매출 차이(p = 0.03)는 비교를 여러 번 한 것을 감안하면(본페로니 기준 0.017) 유의하다고 말하기 어렵다. 하위 그룹 결과는 데이터를 본 뒤 찾은 것이라 결론이 아니라 다음 실험의 가설로만 쓴다. 데이터 점검: 결측 0, 방문 없이 구매한 행 0. 완전히 같은 행이 6,562개 있지만 고객 ID가 없고 값이 단순해서 서로 다른 고객일 수 있어 지우지 않았다. 분석 코드: hillstrom_ab/analyze.py</aside>
+</section>
