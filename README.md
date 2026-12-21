@@ -6,7 +6,7 @@
 |---|---|---|
 | [`12-21_chatbot`](12-21_chatbot) | 수강신청 민원 안내 AI 챗봇: 가상 규정·골든셋 80문항 제작, 검색·프롬프트·규정 문서 A/B 테스트, 채점기 검증, 보안 1단계, Streamlit 웹페이지·배포, 결과 보고서 | Python, numpy, Streamlit, Gemini·Claude, HTML |
 
-**결론:** 프롬프트 규칙을 더하는 것보다 규정 문서에 결론(일정 순서 등)을 직접 적는 것이 확실했다. 반복 실행에서 오류 2개가 0/5→5/5로 고쳐졌고, 잘못된 철회 안내는 5/6→0/6으로 사라졌다. 채택 구성은 `full-kb4`. 코드는 [course-registration-chatbot](https://github.com/jung-seon-woo/course-registration-chatbot) 저장소.
+**결론:** 프롬프트 규칙을 더하는 것보다 규정 문서에 결론(일정 순서 등)을 직접 적는 것이 확실했다. 반복 실행에서 오류 2개가 0/5→5/5로 고쳐졌고, 잘못된 철회 안내는 5/6→0/6으로 사라졌다. 채택 구성은 `full-kb4`. 결과 보고서: [웹페이지로 보기](https://jung-seon-woo.github.io/JSW/12-21_chatbot/preview.html). 코드는 [course-registration-chatbot](https://github.com/jung-seon-woo/course-registration-chatbot) 저장소.
 
 ---
 

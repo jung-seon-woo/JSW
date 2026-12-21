@@ -23,7 +23,7 @@
 
 | 파일 | 내용 |
 |---|---|
-| [`preview.html`](preview.html) | 결과 보고서 (브라우저로 열기). 데이터, 평가 방법, 실험 11단계, 최종 구성, 채점기 검증, 보안·비용, 배포, 운영 비용, 한계 |
+| [`preview.html`](preview.html) | 결과 보고서. **[웹페이지로 보기](https://jung-seon-woo.github.io/JSW/12-21_chatbot/preview.html)**. 데이터, 평가 방법, 실험 11단계, 최종 구성, 채점기 검증, 보안·비용, 배포, 운영 비용, 한계 |
 | [`web/`](web) | 챗봇 웹페이지 (Streamlit). `app.py` 화면, `chatbot.py` 답변 생성, `guard.py` 보안 1단계, `llm.py` 모델 연결·대체 모델 전환, `retriever.py` 검색, `knowledge_base*.md` 가상 규정 v1~v4 |
 
 ### 웹페이지 실행
