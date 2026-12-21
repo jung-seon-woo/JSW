@@ -24,6 +24,18 @@
 | 파일 | 내용 |
 |---|---|
 | [`preview.html`](preview.html) | 결과 보고서 (브라우저로 열기). 데이터, 평가 방법, 실험 11단계, 최종 구성, 채점기 검증, 보안·비용, 배포, 운영 비용, 한계 |
+| [`web/`](web) | 챗봇 웹페이지 (Streamlit). `app.py` 화면, `chatbot.py` 답변 생성, `guard.py` 보안 1단계, `llm.py` 모델 연결·대체 모델 전환, `retriever.py` 검색, `knowledge_base*.md` 가상 규정 v1~v4 |
+
+### 웹페이지 실행
+
+```bash
+cd web
+pip install -r requirements.txt
+echo 내_Gemini_API_키 > api_key.txt   # 또는 환경변수 LLM_API_KEY
+streamlit run app.py
+```
+
+API 키 없이 화면만 보려면 `LLM_MODEL=mock streamlit run app.py`. 배포는 Streamlit Community Cloud에서 Secrets에 `LLM_API_KEY`를 넣으면 된다. 키 파일은 저장소에 올리지 않는다.
 
 코드·데이터·실험 결과 전체는 별도 저장소에 있다: [course-registration-chatbot](https://github.com/jung-seon-woo/course-registration-chatbot)
 
