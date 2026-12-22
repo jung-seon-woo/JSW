@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 에이전트</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d8dbe0, #3a3f47); --soft: light-dark(#eef1f5, #262a31); --accent: light-dark(#1f5fbf, #7fb0ff); }
+  * { box-sizing: border-box }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 16px/1.6 system-ui, "Malgun Gothic", sans-serif; background: light-dark(#fff, #17191d); color: light-dark(#1c1f24, #e7e9ec) }
+  header, main, form { width: 100%; max-width: 760px; margin: 0 auto; padding: 12px 16px }
+  header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; border-bottom: 1px solid var(--line); font-size: 14px }
+  header strong { font-size: 16px } header button { margin-left: auto }
+  .off { opacity: .55; text-decoration: line-through }
+  main { flex: 1; overflow-y: auto }
+  .msg { margin: 14px 0; white-space: pre-wrap; overflow-wrap: anywhere }
+  .user { background: var(--soft); padding: 8px 14px; border-radius: 12px; margin-left: 15% }
+  .error { color: light-dark(#b3261e, #ff9a92) }
+  .meta, details { font-size: 13px; opacity: .75 } details { white-space: pre-wrap; overflow-wrap: anywhere }
+  #examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 }
+  form { display: flex; gap: 8px; border-top: 1px solid var(--line) }
+  textarea { flex: 1; resize: none; font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit }
+  button { font: inherit; padding: 6px 16px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--accent); cursor: pointer }
+  button:disabled { opacity: .5 }
+</style>
+<header><strong id="title">AI 에이전트</strong><span id="status"></span><button id="new" type="button">새 대화</button></header>
+<main id="log" aria-live="polite"></main>
+<form id="form"><textarea id="input" rows="2" maxlength="8000" aria-label="메시지" placeholder="메시지 입력 (Enter 전송, Shift+Enter 줄바꿈)" required></textarea><button id="send">전송</button></form>
+<script>
+const $ = id => document.getElementById(id);
+let session = localStorage.session ||= crypto.randomUUID();
+function el(cls, text, tag = "div") {
+  const e = document.createElement(tag); e.className = cls; e.textContent = text; return e;
+}
+function add(node) { $("log").append(node); node.scrollIntoView({ block: "end" }); return node; }
+function answer(text) { // **굵게**만 처리한다. HTML로 해석하지 않는다
+  const e = el("msg", "");
+  text.split(/\*\*(.+?)\*\*/g).forEach((t, i) => e.append(i % 2 ? el("", t, "b") : t));
+  return e;
+}
+let profile;
+function intro() {
+  if (profile.notice) add(el("msg meta", profile.notice));
+  if (!profile.examples.length) return;
+  const box = el("", ""); box.id = "examples";
+  for (const q of profile.examples) {
+    const b = el("", q, "button"); b.type = "button";
+    b.onclick = () => { $("input").value = q; $("form").requestSubmit(); }; box.append(b);
+  }
+  add(box);
+}
+async function status() {
+  const list = await (await fetch("/api/status")).json();
+  $("status").replaceChildren(...list.flatMap((p, i) => {
+    const s = el(p.unavailable ? "off" : "", p.name, "span"); s.title = p.unavailable || p.model;
+    return i ? [" → ", s] : [s];
+  }));
+}
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const message = $("input").value.trim(); if (!message || $("send").disabled) return;
+  $("examples")?.remove(); $("input").value = ""; $("send").disabled = $("new").disabled = true;
+  add(el("msg user", message)); const wait = add(el("msg meta", "생각 중..."));
+  try {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session, message }) });
+    const d = await r.json().catch(() => ({ detail: "서버 오류 " + r.status }));
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "입력을 확인하세요.");
+    for (const s of d.steps) {
+      const box = el("", "", "details");
+      box.append(el("", `도구: ${s.tool} (${s.provider})`, "summary"), `${s.arguments}\n${s.result}`); add(box);
+    }
+    if (d.masked.length) add(el("meta", `개인정보(${d.masked.join(", ")})는 가린 뒤 처리했습니다.`));
+    add(answer(d.answer)); add(el("meta", `${d.provider} · ${d.model}`));
+  } catch (err) { add(el("msg error", err.message)); $("input").value = message; }
+  wait.remove(); $("send").disabled = $("new").disabled = false; $("input").focus(); status().catch(() => {});
+};
+$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); } };
+$("new").onclick = () => { session = localStorage.session = crypto.randomUUID(); $("log").replaceChildren(); intro(); $("input").focus(); };
+(async () => {
+  profile = await (await fetch("/api/profile")).json();
+  document.title = $("title").textContent = profile.title; $("input").maxLength = profile.max_chars; intro();
+  await status();
+  for (const m of await (await fetch("/api/sessions/" + session)).json()) add(m.role === "user" ? el("msg user", m.content) : answer(m.content));
+})();
+</script>
+</html>

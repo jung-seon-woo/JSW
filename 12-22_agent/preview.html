@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수강신청 상담 AI 에이전트 결과 보고서</title><style>img{max-width:100%}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171c);--ink:light-dark(#171b21,#e8ebef);--mute:light-dark(#59626e,#9ca6b3);--line:light-dark(#dfe3e8,#2b323b);--panel:light-dark(#f3f6fa,#1b2027);--accent:light-dark(#1f5fbf,#7fb0ff)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:48px 20px 64px}
+h1{font-size:clamp(26px,4.4vw,38px);line-height:1.25;margin:0 0 12px}
+h2{font-size:23px;margin:52px 0 12px} a{color:var(--accent)} .mute{color:var(--mute);font-size:14px}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:28px 0}
+.scores b{font-size:36px;line-height:1.2;display:block;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--line);border-radius:5px;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-size:13px}
+ol.flow{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 0;font-size:15px}
+.flow li{background:var(--panel);padding:8px 14px;border-radius:8px}.flow li+li{margin-left:28px;position:relative}.flow li+li::before{content:"→";position:absolute;left:-22px;color:var(--mute)}
+figure{margin:0}.shots{display:grid;grid-template-columns:1fr 1fr;gap:20px}.shots img{display:block;border:1px solid var(--line);border-radius:8px}figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+@media(max-width:680px){.scores,.shots{grid-template-columns:1fr}}</style></head><body><main>
+<h1>수강신청 상담 AI 에이전트 결과 보고서</h1>
+<p>가상 대학의 수강신청 규정으로 답하는 AI 에이전트를 만들었습니다. 필요하면 도구로 일정을 확인하고, 한 LLM의 한도가 끝나면 다음 LLM으로 자동 전환합니다.</p>
+<p class="mute">2026-12-22 (6일차) · 규정은 실험용으로 지어낸 것이며 실제 대학의 규정이 아닙니다.</p>
+<div class="scores"><div><b>53/55</b>개발용 문항 정답 (96.4%)<div class="bar"><i style="width:96.4%"></i></div></div>
+<div><b>22/25</b>검증용 문항 정답 (88.0%)<div class="bar"><i style="width:88%"></i></div></div></div>
+<p>틀린 5문항은 모두 규정과 어긋난 답이 아니라 <strong>필요한 안내를 빠뜨린 경우</strong>였습니다. 자동 테스트는 25개를 모두 통과했습니다.</p>
+<h2>질문이 처리되는 순서</h2>
+<ol class="flow"><li>질문</li><li>개인정보 가리기</li><li>LLM이 판단</li><li>필요하면 일정 도구 실행</li><li>답변</li></ol>
+<p>LLM은 Gemini, OpenRouter, 로컬 Claude Code 순서로 시도합니다. Claude Code는 개발자 본인 PC에서만 쓰는 임시 수단이고, 저장소의 기본 설정은 꺼짐입니다.</p>
+<div class="tw"><table><thead><tr><th>상황</th><th>처리</th></tr></thead><tbody><tr><td>호출 한도(429), 크레딧 소진(402)</td><td>다음 LLM으로 전환하고, 대기 시간이 지나면 앞 순서부터 다시 시도</td></tr><tr><td>키 없음·오류, 서버 장애</td><td>다음 LLM으로 전환</td></tr><tr><td>잘못된 요청(400)</td><td>전환하지 않고 오류 표시 (버그가 가려지지 않게)</td></tr></tbody></table></div>
+<h2>실제 화면</h2><div class="shots">
+<figure><a href="img/02-schedule-tool.png"><img src="img/02-schedule-tool.png" alt="지금 수강신청할 수 있냐는 질문에 일정 확인 도구를 쓰고 답한 화면"></a><figcaption>"지금" 질문은 일정표를 코드로 확인한 뒤 답합니다.</figcaption></figure>
+<figure><a href="img/03-multiturn-masking.png"><img src="img/03-multiturn-masking.png" alt="학번을 가린 뒤 이어지는 질문에 답한 화면"></a><figcaption>학번은 AI에 보내기 전에 가리고, 이어지는 질문도 앞 내용을 기억해 답합니다.</figcaption></figure></div>
+<h2>틀린 문항</h2><div class="tw"><table><thead><tr><th>문항</th><th>질문 요지</th><th>빠뜨린 내용</th></tr></thead><tbody><tr><td>G032</td><td>15학점에서 2과목 철회</td><td>1과목은 철회할 수 있음</td></tr><tr><td>G044</td><td>졸업 학기에 전공필수를 못 잡음</td><td>개설 학과에 증원 요청</td></tr><tr><td>G037</td><td>복학생의 수강신청</td><td>복학 신청 기간</td></tr><tr><td>G057</td><td>18학점에서 3과목 철회</td><td>2과목은 철회할 수 있음</td></tr><tr><td>G061</td><td>수강생 8명인 전공필수 폐강 여부</td><td>폐강 공지일</td></tr></tbody></table></div>
+<h2>문제와 해결</h2><div class="tw"><table><thead><tr><th>문제</th><th>원인</th><th>해결</th></tr></thead><tbody><tr><td>Claude Code로 전환되면 도구가 실행되지 않음</td><td>모델이 도구를 요청 형식으로 적지 않고 직접 부르려 한 것으로 추정</td><td>요청 형식을 지시문에 명시. 수정 후 12번 중 12번 의도대로 동작</td></tr><tr><td><code>gemini-3.8-flash</code>가 느리고 503 오류 발생</td><td>구글 서버 혼잡</td><td><code>gemini-3.5-flash-lite</code>로 변경. 같은 계산 질문이 12초(1회)에서 1.6~4.6초(3회)로 줄어듦</td></tr><tr><td>Gemini 키 새로 발급 실패</td><td>Google AI Studio가 요청을 차단</td><td>기존 키를 사용</td></tr></tbody></table></div>
+<h2>한계</h2><ul><li>채점도 LLM이 하므로 같은 답변의 판정이 달라질 수 있다. 문항별로 한 번씩만 측정했다.</li><li>점수는 Gemini 기준이다. OpenRouter나 Claude Code로 전환됐을 때의 상담 정답률은 재지 않았다.</li><li>검증용 문항은 앞선 실험에서도 쓴 것이라 완전히 새로운 질문은 아니다.</li><li>Gemini 무료 등급은 이 모델에서 1분에 15회까지만 호출할 수 있다.</li><li>라이트 모델은 가끔 표기를 틀린다. 위 화면의 두 번째 답변에도 &quot;3월 2화&quot;라는 오타가 있다.</li><li>이름은 가리지 못한다.</li><li>로그인과 사용자별 사용량 제한이 없어 아직 인터넷에 공개할 수 없다.</li></ul>
+<h2>다음 단계</h2><ol><li>안 된다고 답할 때 가능한 범위와 관련 날짜를 함께 안내하도록 개선하고 다시 채점합니다.</li><li>골든셋에 현재 시점 질문과 이어지는 대화를 추가합니다.</li><li>공개하려면 로그인과 사용량 제한을 추가합니다.</li></ol>
+<p><a href="https://github.com/jung-seon-woo/JSW/tree/main/12-22_agent">자세한 보고서와 코드 보기</a></p>
+</main></body></html>
