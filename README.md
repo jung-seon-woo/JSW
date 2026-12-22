@@ -1,5 +1,15 @@
 # JSW
 
+## 2026-12-22 작업 정리 (6일차)
+
+| 폴더 | 내용 | 스택 |
+|---|---|---|
+| [`12-22_board`](12-22_board) | 회원제 게시판: MCP 서버(도구 21개) + 사용 방법 skill을 Claude Code 플러그인으로 배포, 같은 데이터를 쓰는 웹 화면, 실제 브라우저 시험 보고서 | Python, uv, MCP, SQLite, Flask, Playwright |
+
+**결론:** 실제 브라우저로 회원 6명 시나리오 20개를 돌려 확인 항목 41/41 통과, Claude(MCP)로 쓴 글이 웹에 그대로 보였다. 시험 중 찾은 문제 5건(로그인 잠금 미동작 등)은 고쳤다. 결과 보고서: [웹페이지로 보기](https://jung-seon-woo.github.io/JSW/12-22_board/preview.html). 코드는 [board-mcp](https://github.com/jung-seon-woo/board-mcp) 저장소.
+
+---
+
 ## 2026-12-21 작업 정리 (5일차)
 
 | 폴더 | 내용 | 스택 |
