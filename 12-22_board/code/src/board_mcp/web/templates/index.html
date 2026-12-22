@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ board or '전체' }} · 게시판{% endblock %}
+{% block body %}
+<style>
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 14px; }
+.tab { padding: 6px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; white-space: nowrap; }
+.tab.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.tab .n { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.tab.on .n { color: inherit; opacity: .7; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 14px; }
+.toolbar form { flex: 1; display: flex; gap: 8px; }
+.desc { margin: -6px 0 14px; }
+.list a.item { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 20px; border-top: 1px solid var(--line); }
+.list a.item:first-child { border-top: 0; }
+.list a.item:hover { background: var(--bg); color: inherit; }
+.list a.item:hover .t { color: var(--accent); }
+.t { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t .c { color: var(--accent); font-size: 13px; margin-left: 4px; }
+.meta { color: var(--muted); font-size: 13px; }
+.stats { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; grid-row: span 2; align-self: center; }
+.item.pinned { background: var(--pin-soft); }
+.empty { padding: 48px 20px; text-align: center; color: var(--muted); }
+.pager { display: flex; justify-content: center; gap: 6px; margin-top: 18px; }
+</style>
+
+<nav class="tabs">
+  <a class="tab {{ 'on' if not board }}" href="{{ url_for('index', q=q or None) }}">전체</a>
+  {% for b in boards %}
+    <a class="tab {{ 'on' if board == b.board }}" href="{{ url_for('index', board=b.board, q=q or None) }}">{{ b.board }}<span class="n">{{ b.posts }}</span></a>
+  {% endfor %}
+</nav>
+
+{% for b in boards if b.board == board %}<p class="muted desc">{{ b.description }}{% if b.write == '관리자만' %} · 관리자만 글쓰기{% endif %}</p>{% endfor %}
+
+<div class="toolbar">
+  <form method="get" action="{{ url_for('index') }}">
+    {% if board %}<input type="hidden" name="board" value="{{ board }}">{% endif %}
+    <input name="q" value="{{ q }}" placeholder="제목·내용·작성자 검색" aria-label="검색어">
+    <button class="btn">검색</button>
+  </form>
+  <a class="btn primary" href="{{ url_for('write', board=board) if board else url_for('write') }}">글쓰기</a>
+</div>
+
+{% if q %}<p class="muted">"{{ q }}" 검색 결과 {{ data.total }}건 · <a href="{{ url_for('index', board=board) }}" style="color:var(--accent)">검색 지우기</a></p>{% endif %}
+
+<div class="card list">
+  {% for p in data.posts %}
+    <a class="item {{ 'pinned' if p.pinned }}" href="{{ url_for('view_post', post_id=p.id) }}">
+      <div class="t">
+        {% if p.pinned %}<span class="badge pin">📌 고정</span> {% endif %}
+        {% if p.hidden %}<span class="badge danger">숨김</span> {% endif %}
+        {% if not board %}<span class="badge">{{ p.board }}</span> {% endif %}
+        {{ p.title }}{% if p.comments %}<span class="c">[{{ p.comments }}]</span>{% endif %}
+      </div>
+      <div class="stats">👁 {{ p.views }} <span class="hide-sm">&nbsp;</span>👍 {{ p.likes }}</div>
+      <div class="meta">{{ p.author }} · {{ p.created_at[:16] }}</div>
+    </a>
+  {% else %}
+    <div class="empty">{% if q %}검색 결과가 없습니다.{% else %}아직 글이 없습니다. 첫 글을 남겨 보세요.{% endif %}</div>
+  {% endfor %}
+</div>
+
+{% if data.total_pages > 1 %}
+<nav class="pager">
+  {% for n in range(1, data.total_pages + 1) %}
+    <a class="btn small {{ 'on' if n == data.page }}" href="{{ url_for('index', board=board, q=q or None, page=n) }}">{{ n }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+{% endblock %}

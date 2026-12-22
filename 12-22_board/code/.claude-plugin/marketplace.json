@@ -1,0 +1,14 @@
+{
+  "name": "board-mcp",
+  "description": "회원제 일반 게시판 플러그인 (MCP 서버 + 사용 방법 skill)",
+  "owner": {
+    "name": "jung-seon-woo"
+  },
+  "plugins": [
+    {
+      "name": "board",
+      "source": "./",
+      "description": "회원제 일반 게시판 MCP 서버 + 사용 방법 skill"
+    }
+  ]
+}

@@ -28,7 +28,21 @@
 |---|---|
 | [`preview.html`](preview.html) | 결과 보고서. **[웹페이지로 보기](https://jung-seon-woo.github.io/JSW/12-22_board/preview.html)** |
 | [`img/`](img) | 시험 스크린샷 27장 |
+| [`code/`](code) | 게시판 전체 코드 (플러그인 구조 그대로). 아래 표 참고 |
 
-코드·시험·보고서 원본: [board-mcp](https://github.com/jung-seon-woo/board-mcp) 저장소 ([시험 보고서](https://github.com/jung-seon-woo/board-mcp/blob/master/docs/test-report/README.md))
+### code/ 구성
+
+| 경로 | 내용 |
+|---|---|
+| `src/board_mcp/service.py` | 게시판 핵심 로직과 SQLite (회원, 권한, 도배 방지, 신고) |
+| `src/board_mcp/server.py` | MCP 서버: 도구 21개 |
+| `src/board_mcp/web/` | 웹 화면 (Flask + 템플릿) |
+| `skills/board/SKILL.md` | 사용 방법 skill |
+| `.claude-plugin/`, `.mcp.json` | 플러그인·마켓플레이스 설정 |
+| `tests/` | MCP 시험(42), 웹 시험(21), 실제 브라우저 시험·보고서 생성 |
+
+실행: `cd code && uv run board-web` (웹, http://127.0.0.1:5000) · `uv run python tests/test_mcp.py` (시험)
+
+플러그인 설치·최신 코드: [board-mcp](https://github.com/jung-seon-woo/board-mcp) 저장소 ([시험 보고서](https://github.com/jung-seon-woo/board-mcp/blob/master/docs/test-report/README.md))
 
 **스택:** Python, uv, MCP Python SDK, SQLite, Flask, Playwright, Claude Code 플러그인

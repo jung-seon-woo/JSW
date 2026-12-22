@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}관리 · 게시판{% endblock %}
+{% block body %}
+<style>
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
+.grid form { display: flex; flex-direction: column; gap: 8px; }
+.rep { padding: 14px 20px; border-top: 1px solid var(--line); }
+.rep:first-of-type { border-top: 0; }
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+</style>
+<h1 style="margin-bottom:14px">관리</h1>
+
+<section class="card">
+  <div class="pad" style="padding-bottom:10px">
+    <h2>신고</h2>
+    <div class="tabs">
+      {% for key, name in [('open','검토 전'),('hidden','숨김 처리'),('dismissed','기각')] %}
+        <a class="btn small {{ 'on' if status == key }}" href="{{ url_for('admin', status=key) }}">{{ name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% for r in reports %}
+    <div class="rep">
+      <div class="row">
+        <span class="badge {{ 'danger' if r.reports >= 3 }}">신고 {{ r.reports }}건</span>
+        <b>{{ '글' if r.target_type == 'post' else '댓글' }} {{ r.target_id }}번</b>
+        <span class="muted">작성자 {{ r.author }}</span>
+        {% if r.hidden %}<span class="badge danger">숨김 중</span>{% endif %}
+        {% if r.deleted %}<span class="badge">삭제됨</span>{% endif %}
+      </div>
+      <div style="margin:6px 0">
+        {% if r.target_type == 'post' %}<a href="{{ url_for('view_post', post_id=r.target_id) }}" style="color:var(--accent)">{{ r.preview }}</a>{% else %}{{ r.preview }}{% endif %}
+      </div>
+      <div class="muted">사유: {{ r.reasons }}</div>
+      {% if status == 'open' and not r.deleted %}
+      <div class="row" style="margin-top:8px">
+        {% for act, label, cls in [('hide','숨기기','danger'),('dismiss','기각 (다시 보이게)','')] %}
+        <form class="inline" method="post" action="{{ url_for('admin_resolve') }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="target_type" value="{{ r.target_type }}">
+          <input type="hidden" name="target_id" value="{{ r.target_id }}">
+          <input type="hidden" name="action" value="{{ act }}">
+          <button class="btn small {{ cls }}">{{ label }}</button>
+        </form>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="rep muted">해당하는 신고가 없습니다.</div>
+  {% endfor %}
+</section>
+
+<div class="grid">
+  <section class="card pad">
+    <h2>게시판 만들기</h2>
+    <form method="post" action="{{ url_for('admin_board') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input name="name" maxlength="20" placeholder="이름 (예: 장터)" required>
+      <input name="description" maxlength="200" placeholder="설명">
+      <label style="margin:0; display:flex; gap:6px; align-items:center"><input type="checkbox" name="admin_only" value="1" style="width:auto"> 관리자만 글쓰기</label>
+      <button class="btn primary">만들기</button>
+    </form>
+    <p class="muted" style="margin-top:10px">지금: {% for b in boards %}{{ b.board }}{{ ', ' if not loop.last }}{% endfor %}</p>
+  </section>
+
+  <section class="card pad">
+    <h2>이용 정지</h2>
+    <form method="post" action="{{ url_for('admin_ban') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input name="username" maxlength="20" placeholder="아이디" required>
+      <div class="row">
+        <button class="btn danger" name="banned" value="1" onclick="return confirm('이 사용자를 정지할까요?')">정지</button>
+        <button class="btn" name="banned" value="0">정지 해제</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card pad">
+    <h2>삭제한 글 되살리기</h2>
+    <form method="post" action="{{ url_for('admin_restore') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input name="post_id" type="number" min="1" placeholder="글 번호" required>
+      <button class="btn">되살리기</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
