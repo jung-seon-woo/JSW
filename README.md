@@ -5,8 +5,11 @@
 | 폴더 | 내용 | 스택 |
 |---|---|---|
 | [`12-22_board`](12-22_board) | 회원제 게시판: MCP 서버(도구 21개) + 사용 방법 skill을 Claude Code 플러그인으로 배포, 같은 데이터를 쓰는 웹 화면, 실제 브라우저 시험 보고서 | Python, uv, MCP, SQLite, Flask, Playwright |
+| [`12-22_fullstack`](12-22_fullstack) | FastAPI 입문 8단계, 게시판을 백엔드·웹·앱으로 분리하고 HTTP MCP 연결, 결과 보고서 | Python, uv, FastAPI, React, Expo, MCP, SQLite |
 
 **결론:** 실제 브라우저로 회원 6명 시나리오 20개를 돌려 확인 항목 41/41 통과, Claude(MCP)로 쓴 글이 웹에 그대로 보였다. 시험 중 찾은 문제 5건(로그인 잠금 미동작 등)은 고쳤다. 결과 보고서: [웹페이지로 보기](https://jung-seon-woo.github.io/JSW/12-22_board/preview.html). 코드는 [board-mcp](https://github.com/jung-seon-woo/board-mcp) 저장소.
+
+**결론 (프론트엔드·백엔드 분리):** 웹(React)·앱(Expo)·AI(MCP)가 FastAPI 백엔드 하나를 함께 쓰며 규칙은 한 곳에만 있다. 새 API 시험 81/81, 기존 MCP 42/42, 브라우저 확인 23/23 통과. 앱은 에뮬레이터에서만 확인했다. 결과 보고서: [웹페이지로 보기](https://jung-seon-woo.github.io/JSW/12-22_fullstack/preview.html).
 
 ---
 

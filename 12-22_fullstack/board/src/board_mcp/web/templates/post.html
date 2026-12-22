@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} · 게시판{% endblock %}
+{% block body %}
+<style>
+.content { white-space: pre-wrap; word-break: break-word; margin: 20px 0 24px; font-size: 16px; }
+.head { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.comments { margin-top: 16px; }
+.cmt { padding: 12px 20px; border-top: 1px solid var(--line); }
+.cmt:first-of-type { border-top: 0; }
+.cmt .who { font-weight: 500; font-size: 14px; }
+.cmt .body { white-space: pre-wrap; word-break: break-word; margin-top: 2px; }
+.cmt-form { padding: 16px 20px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: flex-start; }
+.cmt-form textarea { min-height: 44px; height: 44px; }
+.report { margin-top: 10px; }
+.clip { display: block; width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #000; margin: -8px 0 20px; }
+.report form { display: flex; gap: 8px; margin-top: 8px; }
+</style>
+
+<p><a class="muted" href="{{ url_for('index', board=post.board) }}">← {{ post.board }} 목록</a></p>
+
+<article class="card pad">
+  <div class="head">
+    <div class="row" style="margin-bottom:6px">
+      <span class="badge">{{ post.board }}</span>
+      {% if post.pinned %}<span class="badge pin">📌 고정</span>{% endif %}
+      {% if post.hidden %}<span class="badge danger">숨김 · 신고로 가려진 글 (작성자·관리자만 보임)</span>{% endif %}
+    </div>
+    <h1>{{ post.title }}</h1>
+    <div class="muted">{{ post.author }} · {{ post.created_at[:16] }}{% if post.updated_at %} · 수정 {{ post.updated_at[:16] }}{% endif %} · 조회 {{ post.views }}</div>
+  </div>
+
+  <div class="content">{{ post.content }}</div>
+  {% for v in videos %}
+    <video class="clip" src="{{ url_for('media', name=v) }}" controls preload="metadata"></video>
+  {% endfor %}
+
+  <div class="actions">
+    <form class="inline" method="post" action="{{ url_for('like', post_id=post.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn {{ 'on' if post.liked_by_me }}" {% if not g.user %}title="로그인 후 추천할 수 있습니다"{% endif %}>👍 추천 {{ post.likes }}</button>
+    </form>
+    <div class="spacer"></div>
+    {% if g.user and g.user.username == post.author %}
+      <a class="btn" href="{{ url_for('edit', post_id=post.id) }}">수정</a>
+    {% endif %}
+    {% if g.user and g.user.role == 'admin' %}
+      <form class="inline" method="post" action="{{ url_for('pin', post_id=post.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="pinned" value="{{ '0' if post.pinned else '1' }}">
+        <button class="btn">{{ '고정 해제' if post.pinned else '📌 고정' }}</button>
+      </form>
+    {% endif %}
+    {% if g.user and (g.user.username == post.author or g.user.role == 'admin') %}
+      <form class="inline" method="post" action="{{ url_for('delete', post_id=post.id) }}" onsubmit="return confirm('이 글을 삭제할까요?')">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn danger">삭제</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if g.user and g.user.username != post.author %}
+  <details class="report">
+    <summary>이 글 신고하기</summary>
+    <form method="post" action="{{ url_for('report') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="target_type" value="post">
+      <input type="hidden" name="target_id" value="{{ post.id }}">
+      <input name="reason" maxlength="200" placeholder="신고 사유 (예: 광고, 욕설)" required>
+      <button class="btn danger">신고</button>
+    </form>
+  </details>
+  {% endif %}
+</article>
+
+<section class="card comments">
+  <div class="pad" style="padding-bottom:8px"><h2>댓글 {{ post.comments|length }}</h2></div>
+  {% for c in post.comments %}
+    <div class="cmt">
+      <div class="row">
+        <span class="who">{{ c.author }}</span>
+        <span class="muted">{{ c.created_at[:16] }}</span>
+        {% if c.hidden %}<span class="badge danger">숨김</span>{% endif %}
+        <div class="spacer"></div>
+        {% if g.user and (g.user.username == c.author or g.user.role == 'admin') %}
+          <form class="inline" method="post" action="{{ url_for('delete_comment', comment_id=c.id) }}" onsubmit="return confirm('댓글을 삭제할까요?')">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <button class="btn small danger">삭제</button>
+          </form>
+        {% elif g.user %}
+          <details><summary>신고</summary>
+            <form class="row" method="post" action="{{ url_for('report') }}" style="margin-top:6px">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <input type="hidden" name="target_type" value="comment">
+              <input type="hidden" name="target_id" value="{{ c.id }}">
+              <input name="reason" maxlength="200" placeholder="사유" required style="width:140px">
+              <button class="btn small danger">신고</button>
+            </form>
+          </details>
+        {% endif %}
+      </div>
+      <div class="body">{{ c.content }}</div>
+    </div>
+  {% else %}
+    <div class="cmt muted">첫 댓글을 남겨 보세요.</div>
+  {% endfor %}
+
+  {% if g.user %}
+  <form class="cmt-form" method="post" action="{{ url_for('comment', post_id=post.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <textarea name="content" maxlength="1000" placeholder="댓글 쓰기 (1,000자까지)" required></textarea>
+    <button class="btn primary">등록</button>
+  </form>
+  {% else %}
+  <div class="cmt-form muted"><a href="{{ url_for('login', next=request.path) }}" style="color:var(--accent)">로그인</a>하면 댓글을 쓸 수 있습니다.</div>
+  {% endif %}
+</section>
+{% endblock %}

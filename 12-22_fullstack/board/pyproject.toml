@@ -1,0 +1,29 @@
+[project]
+name = "board-mcp"
+version = "0.1.0"
+description = "일반 게시판 MCP 서버 (SQLite)"
+authors = [
+    { name = "jung-seon-woo", email = "132316428+jung-seon-woo@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168.4",
+    "flask>=3.1.3",
+    "mcp[cli]>=2.4.0",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+board-mcp = "board_mcp:main"
+board-web = "board_mcp.web:main"
+board-api = "board_mcp.api:main"
+board-record = "board_mcp.record:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "playwright>=1.66.1",
+]

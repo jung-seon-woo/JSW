@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · 게시판{% endblock %}
+{% block body %}
+<div class="card pad" style="text-align:center; padding:48px 20px">
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <a class="btn" href="{{ url_for('index') }}">목록으로</a>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{
+  "name": "board",
+  "version": "0.3.0",
+  "description": "회원제 일반 게시판: MCP 서버(도구 21개)와 사용 방법 skill. 같은 데이터를 쓰는 웹 화면 포함",
+  "author": {
+    "name": "jung-seon-woo"
+  },
+  "homepage": "https://github.com/jung-seon-woo/board-mcp",
+  "repository": "https://github.com/jung-seon-woo/board-mcp",
+  "license": "MIT",
+  "keywords": [
+    "board",
+    "bulletin-board",
+    "mcp",
+    "sqlite",
+    "community"
+  ]
+}
