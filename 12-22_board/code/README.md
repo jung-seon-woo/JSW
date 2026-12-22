@@ -87,6 +87,7 @@ uv run python tests/e2e_report.py  # 실제 브라우저로 시나리오 20개 +
 - `src/board_mcp/server.py`: MCP 도구 등록
 - `src/board_mcp/web/`: 웹 화면 (Flask + 템플릿)
 - `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json`: 플러그인 설정 (이 저장소가 곧 마켓플레이스)
+- `llms.txt`: AI가 이 프로젝트를 빠르게 파악하도록 정리한 요약 ([llmstxt.org](https://llmstxt.org) 형식)
 
 ## 아직 없는 것
 
